@@ -15,11 +15,24 @@ import (
 func TestExpectedProducts(t *testing.T) {
 	cat, _ := catalog.Default()
 	exp := ExpectedProducts(cat)
-	if len(exp) != 4*len(cat.Apps) {
+	// 4 base products + an App Store and a Play product per tier above 0.
+	if len(exp) != (4+2*3)*len(cat.Apps) {
 		t.Fatal(len(exp))
 	}
 	if exp[3].StoreIdentifier != "pass_yearly:yearly" || exp[3].Store != "play_store" {
 		t.Fatalf("%+v", exp[3])
+	}
+	if e := exp[8]; e.StoreIdentifier != "com.ol1n.pass.lifetime.kirian.s3" || e.Type != "one_time" || e.Package != "lifetime_s3" {
+		t.Fatalf("%+v", e)
+	}
+	if e := exp[9]; e.StoreIdentifier != "pass_lifetime_s3" || e.Store != "play_store" || e.Package != "lifetime_s3" {
+		t.Fatalf("%+v", e)
+	}
+
+	// Without tiers: today's four products per app.
+	cat.Pass.LifetimeTiers = nil
+	if n := len(ExpectedProducts(cat)); n != 4*len(cat.Apps) {
+		t.Fatal(n)
 	}
 }
 
@@ -93,7 +106,7 @@ func TestCheckAndApply(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rep.OK || len(rep.MissingProducts) != 3 || len(rep.Unattached) != 1 {
+	if rep.OK || len(rep.MissingProducts) != 9 || len(rep.Unattached) != 1 {
 		t.Fatalf("%+v\n%s", rep, out.String())
 	}
 	if !strings.Contains(out.String(), "pass_yearly:yearly") {
@@ -104,20 +117,20 @@ func TestCheckAndApply(t *testing.T) {
 	if err := Apply(context.Background(), c, cat, &out); err != nil {
 		t.Fatal(err)
 	}
-	if len(created) != 3 {
+	if len(created) != 9 {
 		t.Fatalf("created %d", len(created))
 	}
 	if created[0]["app_id"] != "ios1" || created[0]["type"] != "subscription" {
 		t.Fatalf("%v", created[0])
 	}
-	if len(attached) != 4 {
+	if len(attached) != 10 {
 		t.Fatalf("attached %v", attached)
 	}
-	if !strings.Contains(out.String(), "not in offering") {
+	if !strings.Contains(out.String(), "not in offering") || !strings.Contains(out.String(), "lifetime_s3") {
 		t.Fatal(out.String())
 	}
 	rep, _ = Check(context.Background(), c, cat, &out)
-	if len(rep.MissingProducts) != 0 || len(rep.Unattached) != 0 || len(rep.NotInOffering) != 3 {
+	if len(rep.MissingProducts) != 0 || len(rep.Unattached) != 0 || len(rep.NotInOffering) != 9 {
 		t.Fatalf("%+v", rep)
 	}
 }

@@ -235,22 +235,51 @@ type Expected struct {
 	StoreIdentifier string // RC store_identifier
 	Type            string // one_time | subscription
 	DisplayName     string
+	Package         string // offering package: $rc_lifetime, $rc_annual or lifetime_s<k>
+}
+
+// TierPackage is the offering package that carries lifetime tier k.
+func TierPackage(k int) string {
+	if k == 0 {
+		return "$rc_lifetime"
+	}
+	return fmt.Sprintf("lifetime_s%d", k)
 }
 
 // ExpectedProducts derives the RC product list from the catalog. Play
-// subscriptions are identified as `productId:basePlanId`.
+// subscriptions are identified as `productId:basePlanId`. Each lifetime tier
+// k ≥ 1 adds one App Store and one Play product per app.
 func ExpectedProducts(cat *catalog.Catalog) []Expected {
 	var out []Expected
+	tiers := cat.Pass.Tiers()
 	for _, a := range cat.Apps {
 		ids := catalog.ProductIDsFor(a.Slug)
 		out = append(out,
-			Expected{a.Slug, "app_store", a.IOSBundleID, ids.IOSLifetime, "one_time", "Ol1n Pass"},
-			Expected{a.Slug, "app_store", a.IOSBundleID, ids.IOSYearly, "subscription", "Ol1n Pass Yearly"},
-			Expected{a.Slug, "play_store", a.AndroidPackage, ids.AndroidLifetime, "one_time", "Ol1n Pass"},
-			Expected{a.Slug, "play_store", a.AndroidPackage, ids.AndroidYearly + ":" + cat.Pass.AndroidYearlyBasePlan, "subscription", "Ol1n Pass Yearly"},
+			Expected{a.Slug, "app_store", a.IOSBundleID, ids.IOSLifetime, "one_time", "Ol1n Pass", TierPackage(0)},
+			Expected{a.Slug, "app_store", a.IOSBundleID, ids.IOSYearly, "subscription", "Ol1n Pass Yearly", "$rc_annual"},
+			Expected{a.Slug, "play_store", a.AndroidPackage, ids.AndroidLifetime, "one_time", "Ol1n Pass", TierPackage(0)},
+			Expected{a.Slug, "play_store", a.AndroidPackage, ids.AndroidYearly + ":" + cat.Pass.AndroidYearlyBasePlan, "subscription", "Ol1n Pass Yearly", "$rc_annual"},
 		)
+		for k := 1; k < len(tiers); k++ {
+			t := catalog.TierProductIDsFor(a.Slug, k)
+			name := fmt.Sprintf("Ol1n Pass s%d", k)
+			out = append(out,
+				Expected{a.Slug, "app_store", a.IOSBundleID, t.IOS, "one_time", name, TierPackage(k)},
+				Expected{a.Slug, "play_store", a.AndroidPackage, t.Android, "one_time", name, TierPackage(k)},
+			)
+		}
 	}
 	return out
+}
+
+// packages lists the offering packages the catalog implies, for the manual
+// dashboard hint.
+func packages(cat *catalog.Catalog) string {
+	ps := []string{TierPackage(0), "$rc_annual"}
+	for k := 1; k < len(cat.Pass.Tiers()); k++ {
+		ps = append(ps, TierPackage(k))
+	}
+	return strings.Join(ps, ", ")
 }
 
 // Report is the outcome of Check.
@@ -333,18 +362,18 @@ func Check(ctx context.Context, c *Client, cat *catalog.Catalog, w io.Writer) (*
 		prodByKey[p.AppID+"/"+p.StoreIdentifier] = p
 	}
 
-	fmt.Fprintf(w, "%-20s %-11s %-42s %-8s %-9s %-9s\n", "app", "store", "store_identifier", "exists", "all_apps", "offering")
+	fmt.Fprintf(w, "%-20s %-11s %-48s %-8s %-9s %-9s\n", "app", "store", "store_identifier", "exists", "all_apps", "offering")
 	for _, e := range ExpectedProducts(cat) {
 		app, ok := appByStore[e.Store+"/"+e.StoreAppID]
 		if !ok {
 			rep.MissingApps = append(rep.MissingApps, e)
-			fmt.Fprintf(w, "%-20s %-11s %-42s %-8s\n", e.Slug, e.Store, e.StoreIdentifier, "NO APP")
+			fmt.Fprintf(w, "%-20s %-11s %-48s %-8s\n", e.Slug, e.Store, e.StoreIdentifier, "NO APP")
 			continue
 		}
 		p, ok := prodByKey[app.ID+"/"+e.StoreIdentifier]
 		if !ok {
 			rep.MissingProducts = append(rep.MissingProducts, e)
-			fmt.Fprintf(w, "%-20s %-11s %-42s %-8s\n", e.Slug, e.Store, e.StoreIdentifier, "missing")
+			fmt.Fprintf(w, "%-20s %-11s %-48s %-8s\n", e.Slug, e.Store, e.StoreIdentifier, "missing")
 			continue
 		}
 		att, off := attached[p.ID], inOffering[p.ID]
@@ -354,13 +383,13 @@ func Check(ctx context.Context, c *Client, cat *catalog.Catalog, w io.Writer) (*
 		if !off {
 			rep.NotInOffering = append(rep.NotInOffering, p)
 		}
-		fmt.Fprintf(w, "%-20s %-11s %-42s %-8s %-9s %-9s\n", e.Slug, e.Store, e.StoreIdentifier, "yes", yn(att), yn(off))
+		fmt.Fprintf(w, "%-20s %-11s %-48s %-8s %-9s %-9s\n", e.Slug, e.Store, e.StoreIdentifier, "yes", yn(att), yn(off))
 	}
 	if allApps == nil {
 		fmt.Fprintln(w, "entitlement all_apps: MISSING")
 	}
 	if rep.MissingOffering {
-		fmt.Fprintln(w, "offering pass: MISSING (create it in the dashboard with packages $rc_lifetime and $rc_annual; the API v2 creates offerings but package/product wiring is easier by hand)")
+		fmt.Fprintf(w, "offering pass: MISSING (create it in the dashboard with packages %s; the API v2 creates offerings but package/product wiring is easier by hand)\n", packages(cat))
 	}
 	rep.OK = allApps != nil && !rep.MissingOffering && len(rep.MissingApps)+len(rep.MissingProducts)+len(rep.Unattached)+len(rep.NotInOffering) == 0
 	return rep, nil
@@ -426,9 +455,9 @@ func Apply(ctx context.Context, c *Client, cat *catalog.Catalog, w io.Writer) er
 		fmt.Fprintf(w, "attached %d products to %s\n", len(toAttach), catalog.Entitlement)
 	}
 	if rep.MissingOffering {
-		fmt.Fprintln(w, "manual: create offering `pass` with packages $rc_lifetime / $rc_annual and add the products (dashboard)")
+		fmt.Fprintf(w, "manual: create offering `pass` with packages %s and add the products (dashboard)\n", packages(cat))
 	} else if n := len(rep.NotInOffering) + created; n > 0 { // freshly created products are never in the offering yet
-		fmt.Fprintf(w, "manual: %d products are not in offering `pass` yet — add them to the packages in the dashboard\n", n)
+		fmt.Fprintf(w, "manual: %d products are not in offering `pass` yet — add them to the packages %s in the dashboard (each lifetime tier k ≥ 1 in package lifetime_s<k>)\n", n, packages(cat))
 	}
 	return nil
 }

@@ -5,8 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/lioilsources/Pass/internal/catalog"
 )
 
 // IAP is one existing in-app purchase of an app with its current US price.
@@ -20,11 +23,44 @@ type IAP struct {
 }
 
 // Counts reports whether the IAP belongs in unlock_value_usd: an approved
-// one-time unlock that is not the Pass itself. Consumables stay out because the
-// Pass never unlocks them, and unapproved IAPs because nobody can buy them, so
-// advertising their price would overstate the value.
+// one-time unlock that is neither the Pass itself nor an app's "everything"
+// bundle. Consumables stay out because the Pass never unlocks them, unapproved
+// IAPs because nobody can buy them, and bundles (with their complete-the-set
+// tiers) because they unlock the same items again, so counting them would
+// overstate the value.
 func (i IAP) Counts() bool {
-	return i.Type == "NON_CONSUMABLE" && i.State == "APPROVED" && !strings.HasPrefix(i.ProductID, "com.ol1n.pass.")
+	return i.Type == "NON_CONSUMABLE" && i.State == "APPROVED" &&
+		!strings.HasPrefix(i.ProductID, "com.ol1n.pass.") && !IsAllBundle(i.ProductID)
+}
+
+// tierSuffixRe matches the complete-the-set tier suffix: `_s<k>` (Kirian,
+// Lexify, Mirror Booth) or `.s<k>` (Handwritten Stickers).
+var tierSuffixRe = regexp.MustCompile(`[._]s[0-9]+$`)
+
+// IsAllBundle reports whether a product ID is an app's "everything" bundle or
+// one of its tiers: `….all`, `…_all` (skins_all, decks_all), `….all_unlock`,
+// each optionally followed by `_s<k>` / `.s<k>`.
+func IsAllBundle(productID string) bool {
+	base := tierSuffixRe.ReplaceAllString(productID, "")
+	last := base[strings.LastIndex(base, ".")+1:]
+	return last == "all" || last == "all_unlock" || strings.HasSuffix(last, "_all")
+}
+
+// CatalogProduct turns a listed IAP into the shape of catalog/apps.json
+// `products[]`, so `passctl asc iaps --json` output can be pasted into the
+// catalog. The Play ID is assumed equal to the App Store ID and marked
+// unverified.
+func (i IAP) CatalogProduct() catalog.Product {
+	kind := catalog.KindSingle
+	if IsAllBundle(i.ProductID) {
+		kind = catalog.KindAllBundle
+	}
+	approved := i.State == "APPROVED"
+	unverified := false
+	return catalog.Product{
+		IOS: i.ProductID, Android: i.ProductID, PriceUSD: i.PriceUSD, Kind: kind,
+		Approved: &approved, Verified: &unverified,
+	}
 }
 
 // UnlockValueUSD sums the priced IAPs that count.

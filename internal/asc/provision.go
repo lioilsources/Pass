@@ -21,6 +21,9 @@ const (
 	LifetimeDesc       = "Unlocks all premium features in every app by Ol1n, including apps released later. Current list: olin.now/pass"
 	YearlyDesc         = "One year of all premium features in every app by Ol1n, including apps released later. Current list: olin.now/pass"
 	SubscriptionPeriod = "ONE_YEAR"
+	// TierReviewNote is appended to the review note of lifetime tiers k ≥ 1
+	// (Prompts/01-COMPLETE_THE_SET_PLAN.md §4).
+	TierReviewNote = "Complete-the-set pricing: these products unlock identical content. The app offers exactly one of them, chosen by how much the customer already bought in our apps, so earlier purchases are credited."
 )
 
 // API is what the provisioner needs from App Store Connect. Every "Find"
@@ -71,43 +74,12 @@ func Provision(ctx context.Context, api API, app catalog.App, pass catalog.Pass,
 		return err
 	}
 
-	// ---- lifetime non-consumable ----
-	iap, err := api.FindIAP(ctx, appID, ids.IOSLifetime)
-	switch {
-	case IsNotFound(err):
-		iap, err = api.CreateIAP(ctx, appID, ids.IOSLifetime, LifetimeName, ReviewNote)
-		if err != nil {
-			return fmt.Errorf("create IAP %s: %w", ids.IOSLifetime, err)
+	// ---- lifetime non-consumable: tier 0 and, when the catalog has tiers,
+	// one more product per complete-the-set tier ----
+	for k, tier := range pass.Tiers() {
+		if err := provisionLifetime(ctx, api, w, appID, app.Slug, k, tier, territories); err != nil {
+			return err
 		}
-		say("created IAP %s → %s", ids.IOSLifetime, iap.ID)
-	case err != nil:
-		return err
-	default:
-		say("IAP %s exists → %s (state %s)", ids.IOSLifetime, iap.ID, iap.Str("state"))
-	}
-	if iap.Attributes["familySharable"] != true || iap.Str("reviewNote") == "" {
-		say("MANUAL in App Store Connect web UI (the API refuses these): %s → turn on Family Sharing, review note: %q", ids.IOSLifetime, ReviewNote)
-	}
-	if err := ensure(ctx, w, "IAP localization "+Locale,
-		func() (bool, error) { return api.HasIAPLocalization(ctx, iap.ID, Locale) },
-		func() error { return api.CreateIAPLocalization(ctx, iap.ID, Locale, LifetimeName, LifetimeDesc) }); err != nil {
-		return err
-	}
-	if err := ensure(ctx, w, fmt.Sprintf("IAP price schedule %s %.2f USD", BaseTerritory, pass.LifetimeUSD),
-		func() (bool, error) { return api.HasIAPPriceSchedule(ctx, iap.ID) },
-		func() error {
-			pp, err := api.IAPPricePoint(ctx, iap.ID, BaseTerritory, pass.LifetimeUSD)
-			if err != nil {
-				return err
-			}
-			return api.CreateIAPPriceSchedule(ctx, iap.ID, BaseTerritory, pp)
-		}); err != nil {
-		return err
-	}
-	if err := ensure(ctx, w, fmt.Sprintf("IAP availability (%d territories)", len(territories)),
-		func() (bool, error) { return api.HasIAPAvailability(ctx, iap.ID) },
-		func() error { return api.CreateIAPAvailability(ctx, iap.ID, territories) }); err != nil {
-		return err
 	}
 
 	// ---- yearly subscription ----
@@ -167,6 +139,72 @@ func Provision(ctx context.Context, api API, app catalog.App, pass catalog.Pass,
 	say("manual: upload the review screenshot (paywall with the app list) for both products in App Store Connect; it cannot be set through the API without an asset upload flow.")
 	say("manual: Family Sharing is requested at creation (familySharable=true); verify it shows as enabled.")
 	return nil
+}
+
+// LifetimeRefName is the App Store Connect reference name of lifetime tier k.
+// Reference names must be unique within an app, so tiers k ≥ 1 get a suffix;
+// the customer-facing localization stays "Ol1n Pass" for every tier.
+func LifetimeRefName(k int) string {
+	if k == 0 {
+		return LifetimeName
+	}
+	return fmt.Sprintf("%s s%d", LifetimeName, k)
+}
+
+// LifetimeReviewNote is the review note of lifetime tier k.
+func LifetimeReviewNote(k int) string {
+	if k == 0 {
+		return ReviewNote
+	}
+	return ReviewNote + " " + TierReviewNote
+}
+
+// provisionLifetime creates whatever is missing for one lifetime tier. It
+// never changes the price of an existing product: an existing price schedule
+// is left as it is, even when it differs from the catalog.
+func provisionLifetime(ctx context.Context, api API, w io.Writer, appID, slug string, k int, tier catalog.Tier, territories []string) error {
+	say := func(format string, args ...any) { fmt.Fprintf(w, format+"\n", args...) }
+	productID := catalog.TierProductIDsFor(slug, k).IOS
+	note := LifetimeReviewNote(k)
+
+	iap, err := api.FindIAP(ctx, appID, productID)
+	switch {
+	case IsNotFound(err):
+		iap, err = api.CreateIAP(ctx, appID, productID, LifetimeRefName(k), note)
+		if err != nil {
+			return fmt.Errorf("create IAP %s: %w", productID, err)
+		}
+		say("created IAP %s (tier %d) → %s", productID, k, iap.ID)
+	case err != nil:
+		return err
+	default:
+		say("IAP %s (tier %d) exists → %s (state %s)", productID, k, iap.ID, iap.Str("state"))
+	}
+	if iap.Attributes["familySharable"] != true || iap.Str("reviewNote") == "" {
+		say("MANUAL in App Store Connect web UI (the API refuses these): %s → turn on Family Sharing, review note: %q", productID, note)
+	}
+	if k > 0 {
+		say("MANUAL: never promote %s in the App Store; tiers above 0 are offered only by the app.", productID)
+	}
+	if err := ensure(ctx, w, fmt.Sprintf("%s localization %s", productID, Locale),
+		func() (bool, error) { return api.HasIAPLocalization(ctx, iap.ID, Locale) },
+		func() error { return api.CreateIAPLocalization(ctx, iap.ID, Locale, LifetimeName, LifetimeDesc) }); err != nil {
+		return err
+	}
+	if err := ensure(ctx, w, fmt.Sprintf("%s price schedule %s %.2f USD", productID, BaseTerritory, tier.PriceUSD),
+		func() (bool, error) { return api.HasIAPPriceSchedule(ctx, iap.ID) },
+		func() error {
+			pp, err := api.IAPPricePoint(ctx, iap.ID, BaseTerritory, tier.PriceUSD)
+			if err != nil {
+				return err
+			}
+			return api.CreateIAPPriceSchedule(ctx, iap.ID, BaseTerritory, pp)
+		}); err != nil {
+		return err
+	}
+	return ensure(ctx, w, fmt.Sprintf("%s availability (%d territories)", productID, len(territories)),
+		func() (bool, error) { return api.HasIAPAvailability(ctx, iap.ID) },
+		func() error { return api.CreateIAPAvailability(ctx, iap.ID, territories) })
 }
 
 func ensure(_ context.Context, w io.Writer, what string, has func() (bool, error), create func() error) error {

@@ -30,7 +30,7 @@ const usage = `passctl — Ol1n Pass operator CLI
   passctl catalog value                      total unlock value in USD
   passctl asc  products plan  --app <slug>   App Store Connect: what apply would create (no network)
   passctl asc  products apply --app <slug>   App Store Connect: create missing IAP + subscription
-  passctl asc  iaps --app <slug>             App Store Connect: list existing IAPs and their US prices (read-only)
+  passctl asc  iaps --app <slug>             App Store Connect: list existing IAPs and their US prices (read-only; --json: apps.json products shape)
   passctl play products plan  --app <slug>   Google Play: what apply would create (no network)
   passctl play products apply --app <slug>   Google Play: create missing one-time product + subscription
   passctl rc   check                         RevenueCat: products ↔ entitlement all_apps ↔ offering pass
@@ -115,7 +115,11 @@ func run(args []string) error {
 			if a.PassSince != nil {
 				since = "since " + *a.PassSince
 			}
-			fmt.Printf("  %-20s %s USD  %-12s %s\n", a.Slug, v, since, a.IOSBundleID)
+			fmt.Printf("  %-20s %s USD  %-12s %s%s\n", a.Slug, v, since, a.IOSBundleID, productSummary(a))
+		}
+		for k, t := range cat.Pass.Tiers() {
+			fmt.Printf("  lifetime tier %d: %6.2f USD from credit %6.2f USD (%s / %s)\n", k, t.PriceUSD, t.MinCreditUSD,
+				catalog.TierProductIDsFor("<slug>", k).IOS, catalog.TierProductIDsFor("<slug>", k).Android)
 		}
 		return nil
 	case "catalog value":
@@ -155,6 +159,18 @@ func run(args []string) error {
 			iaps, err := live.ListIAPs(ctx, id)
 			if err != nil {
 				return err
+			}
+			if c.jsonOut {
+				// The shape of apps.json apps[].products, ready to paste.
+				ps := []catalog.Product{}
+				for _, i := range iaps {
+					if i.Type == "NON_CONSUMABLE" && !strings.HasPrefix(i.ProductID, "com.ol1n.pass.") {
+						ps = append(ps, i.CatalogProduct())
+					}
+				}
+				enc := json.NewEncoder(os.Stdout)
+				enc.SetIndent("", "  ")
+				return enc.Encode(map[string]any{"slug": a.Slug, "unlock_value_usd": asc.UnlockValueUSD(iaps), "products": ps})
 			}
 			fmt.Printf("== %s: unlock value %.2f USD from %d IAPs\n", a.Slug, asc.UnlockValueUSD(iaps), len(iaps))
 			for _, i := range iaps {
@@ -223,6 +239,31 @@ func forApps(cat *catalog.Catalog, c common, fn func(catalog.App) error) error {
 	default:
 		return fmt.Errorf("--app <slug> or --all is required (slugs: %s)", slugs(cat))
 	}
+}
+
+// productSummary describes an app's products for `catalog check`: counts by
+// kind, unverified Play IDs, and whether the value check was exact.
+func productSummary(a catalog.App) string {
+	if len(a.Products) == 0 {
+		return ""
+	}
+	var single, bundle, unverified int
+	for _, p := range a.Products {
+		if p.Kind == catalog.KindSingle {
+			single++
+		} else {
+			bundle++
+		}
+		if !p.AndroidVerified() {
+			unverified++
+		}
+	}
+	low, high, exact := a.ValueRangeCents()
+	value := "value = approved singles " + catalog.USD(low)
+	if !exact {
+		value = fmt.Sprintf("value within %s–%s (approval not in catalog)", catalog.USD(low), catalog.USD(high))
+	}
+	return fmt.Sprintf("  [%d single, %d all_bundle, %d Play IDs unverified; %s]", single, bundle, unverified, value)
 }
 
 func slugs(cat *catalog.Catalog) string {
