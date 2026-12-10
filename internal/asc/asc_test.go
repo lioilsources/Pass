@@ -89,8 +89,8 @@ func TestPlanDeterministic(t *testing.T) {
 			t.Errorf("plan missing %q\n%s", want, out)
 		}
 	}
-	if n := strings.Count(out, "\n"); n != 25 {
-		t.Errorf("expected 25 lines (header + 24 steps), got %d:\n%s", n, out)
+	if n := strings.Count(out, "\n"); n != 56 {
+		t.Errorf("expected 56 lines (header + 4 tier lines + 51 steps), got %d:\n%s", n, out)
 	}
 }
 
@@ -272,6 +272,7 @@ func TestLiveProvisionIdempotent(t *testing.T) {
 	c, _ := New("K", "I", pemBytes)
 	c.BaseURL = srv.URL
 	cat, _ := catalog.Default()
+	cat.Pass.LifetimeTiers = nil // the HTTP fake knows one IAP; tiers are covered by TestProvisionTiers
 	app := *cat.Find("kirian")
 
 	var out bytes.Buffer
@@ -289,7 +290,7 @@ func TestLiveProvisionIdempotent(t *testing.T) {
 	if len(posts) != 0 {
 		t.Fatalf("second run must not POST, got %v", posts)
 	}
-	if !strings.Contains(out.String(), "IAP com.ol1n.pass.lifetime.kirian exists") {
+	if !strings.Contains(out.String(), "IAP com.ol1n.pass.lifetime.kirian (tier 0) exists") {
 		t.Fatal(out.String())
 	}
 }

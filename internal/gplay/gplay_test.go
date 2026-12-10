@@ -34,6 +34,8 @@ func TestPlanDeterministic(t *testing.T) {
 	out := a.String()
 	for _, want := range []string{
 		"inappproducts.insert com.ab.kiran/pass_lifetime {managedUser, active, USD 49990000 micros",
+		"inappproducts.insert com.ab.kiran/pass_lifetime_s1 {managedUser, active, USD 39990000 micros",
+		"inappproducts.insert com.ab.kiran/pass_lifetime_s3 {managedUser, active, USD 19990000 micros",
 		"monetization.subscriptions.create com.ab.kiran/pass_yearly {basePlan yearly P1Y, US 14.99 USD, other regions 14.99 USD / 13.79 EUR",
 	} {
 		if !strings.Contains(out, want) {
@@ -79,16 +81,54 @@ func TestProvisionIdempotent(t *testing.T) {
 	if err := Provision(context.Background(), f, app, cat.Pass, &out); err != nil {
 		t.Fatal(err)
 	}
-	if f.writes != 2 {
+	if f.writes != 5 { // pass_lifetime + pass_lifetime_s1..s3 + pass_yearly
 		t.Fatalf("writes %d", f.writes)
+	}
+	for k, usd := range []string{"49990000", "39990000", "29990000", "19990000"} {
+		sku := catalog.TierProductIDsFor(app.Slug, k).Android
+		p := f.inapps[app.AndroidPackage+"/"+sku]
+		if p == nil || p.DefaultPrice.PriceMicros != usd || p.Sku != sku {
+			t.Fatalf("tier %d: %+v", k, p)
+		}
 	}
 	if err := Provision(context.Background(), f, app, cat.Pass, &out); err != nil {
 		t.Fatal(err)
 	}
-	if f.writes != 2 {
+	if f.writes != 5 {
 		t.Fatalf("second run wrote: %d", f.writes)
 	}
 	if !strings.Contains(out.String(), "subscription pass_yearly exists in com.ol1n.duolingoCards") {
+		t.Fatal(out.String())
+	}
+}
+
+// Without lifetime_tiers only today's two products exist.
+func TestProvisionWithoutTiers(t *testing.T) {
+	cat, _ := catalog.Default()
+	cat.Pass.LifetimeTiers = nil
+	f := &fake{inapps: map[string]*androidpublisher.InAppProduct{}, subs: map[string]*androidpublisher.Subscription{}}
+	var out bytes.Buffer
+	if err := Provision(context.Background(), f, *cat.Find("kirian"), cat.Pass, &out); err != nil {
+		t.Fatal(err)
+	}
+	if f.writes != 2 || f.inapps["com.ab.kiran/pass_lifetime"] == nil {
+		t.Fatalf("writes %d %v", f.writes, f.inapps)
+	}
+}
+
+// An existing tier 0 product keeps whatever price it has; only tiers are added.
+func TestProvisionKeepsExistingPrice(t *testing.T) {
+	cat, _ := catalog.Default()
+	existing := LifetimeTierProduct("com.ab.kiran", "pass_lifetime", 44.99)
+	f := &fake{inapps: map[string]*androidpublisher.InAppProduct{"com.ab.kiran/pass_lifetime": existing}, subs: map[string]*androidpublisher.Subscription{}}
+	var out bytes.Buffer
+	if err := Provision(context.Background(), f, *cat.Find("kirian"), cat.Pass, &out); err != nil {
+		t.Fatal(err)
+	}
+	if f.inapps["com.ab.kiran/pass_lifetime"].DefaultPrice.PriceMicros != "44990000" || f.writes != 4 {
+		t.Fatalf("writes %d, price %s", f.writes, f.inapps["com.ab.kiran/pass_lifetime"].DefaultPrice.PriceMicros)
+	}
+	if !strings.Contains(out.String(), "created one-time product pass_lifetime_s3 (tier 3) in com.ab.kiran (19.99 USD") {
 		t.Fatal(out.String())
 	}
 }

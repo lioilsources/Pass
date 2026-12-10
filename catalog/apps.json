@@ -1,11 +1,29 @@
 {
   "version": 1,
-  "updated": "2026-11-07",
+  "updated": "2026-12-10",
   "entitlement": "all_apps",
   "pass": {
     "name": "Ol1n Pass",
     "lifetime_usd": 49.99,
     "yearly_usd": 14.99,
+    "lifetime_tiers": [
+      {
+        "min_credit_usd": 0,
+        "price_usd": 49.99
+      },
+      {
+        "min_credit_usd": 10,
+        "price_usd": 39.99
+      },
+      {
+        "min_credit_usd": 20,
+        "price_usd": 29.99
+      },
+      {
+        "min_credit_usd": 30,
+        "price_usd": 19.99
+      }
+    ],
     "landing_url": "https://olin.now/pass",
     "catalog_url": "https://olin.now/pass.json",
     "api_url": "https://pass.ol1n.com",
@@ -25,6 +43,190 @@
       "unlocks": [
         "14 ship skins"
       ],
+      "products": [
+        {
+          "ios": "com.ol1n.kiran.skin_space_invaders",
+          "android": "com.ol1n.kiran.skin_space_invaders",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_asteroids",
+          "android": "com.ol1n.kiran.skin_asteroids",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_tempest",
+          "android": "com.ol1n.kiran.skin_tempest",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_river_raid",
+          "android": "com.ol1n.kiran.skin_river_raid",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_zaxxon",
+          "android": "com.ol1n.kiran.skin_zaxxon",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_twinbee",
+          "android": "com.ol1n.kiran.skin_twinbee",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_candy_drift",
+          "android": "com.ol1n.kiran.skin_candy_drift",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_rtype",
+          "android": "com.ol1n.kiran.skin_rtype",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_blazing_lazers",
+          "android": "com.ol1n.kiran.skin_blazing_lazers",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_abadox",
+          "android": "com.ol1n.kiran.skin_abadox",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_solar_striker",
+          "android": "com.ol1n.kiran.skin_solar_striker",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_axelay",
+          "android": "com.ol1n.kiran.skin_axelay",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_thunder_force",
+          "android": "com.ol1n.kiran.skin_thunder_force",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_star_fox",
+          "android": "com.ol1n.kiran.skin_star_fox",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_lords_of_thunder",
+          "android": "com.ol1n.kiran.skin_lords_of_thunder",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_tyrian_dos",
+          "android": "com.ol1n.kiran.skin_tyrian_dos",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_ikaruga",
+          "android": "com.ol1n.kiran.skin_ikaruga",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_gradius_v",
+          "android": "com.ol1n.kiran.skin_gradius_v",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_luftrausers",
+          "android": "com.ol1n.kiran.skin_luftrausers",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_nuclear_throne",
+          "android": "com.ol1n.kiran.skin_nuclear_throne",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skin_nex_machina",
+          "android": "com.ol1n.kiran.skin_nex_machina",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skins_all",
+          "android": "com.ol1n.kiran.skins_all",
+          "price_usd": 4.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skins_all_s1",
+          "android": "com.ol1n.kiran.skins_all_s1",
+          "price_usd": 3.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skins_all_s2",
+          "android": "com.ol1n.kiran.skins_all_s2",
+          "price_usd": 2.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skins_all_s3",
+          "android": "com.ol1n.kiran.skins_all_s3",
+          "price_usd": 1.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.kiran.skins_all_s4",
+          "android": "com.ol1n.kiran.skins_all_s4",
+          "price_usd": 0.99,
+          "kind": "all_bundle",
+          "verified": false
+        }
+      ],
       "kids": false,
       "pass_since": null,
       "notes": "Skins are non-consumable per-skin IAPs (skin_store_service.dart). Pass unlocks all skins."
@@ -41,6 +243,141 @@
       "unlocks": [
         "11 flashcard decks"
       ],
+      "products": [
+        {
+          "ios": "com.ol1n.duolingocards.deck.animals_birds",
+          "android": "com.ol1n.duolingocards.deck.animals_birds",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.animals_farm",
+          "android": "com.ol1n.duolingocards.deck.animals_farm",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.animals_insects",
+          "android": "com.ol1n.duolingocards.deck.animals_insects",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.animals_reptiles",
+          "android": "com.ol1n.duolingocards.deck.animals_reptiles",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.animals_sea",
+          "android": "com.ol1n.duolingocards.deck.animals_sea",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.animals_wild",
+          "android": "com.ol1n.duolingocards.deck.animals_wild",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.body_parts",
+          "android": "com.ol1n.duolingocards.deck.body_parts",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.construction_machines",
+          "android": "com.ol1n.duolingocards.deck.construction_machines",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.emotions",
+          "android": "com.ol1n.duolingocards.deck.emotions",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.dinosaurs",
+          "android": "com.ol1n.duolingocards.deck.dinosaurs",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.food_fruits",
+          "android": "com.ol1n.duolingocards.deck.food_fruits",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.food_vegetables",
+          "android": "com.ol1n.duolingocards.deck.food_vegetables",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.cars_iconic",
+          "android": "com.ol1n.duolingocards.deck.cars_iconic",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.deck.weather",
+          "android": "com.ol1n.duolingocards.deck.weather",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.decks_all",
+          "android": "com.ol1n.duolingocards.decks_all",
+          "price_usd": 4.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.decks_all_s1",
+          "android": "com.ol1n.duolingocards.decks_all_s1",
+          "price_usd": 3.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.decks_all_s2",
+          "android": "com.ol1n.duolingocards.decks_all_s2",
+          "price_usd": 2.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.decks_all_s3",
+          "android": "com.ol1n.duolingocards.decks_all_s3",
+          "price_usd": 1.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.duolingocards.decks_all_s4",
+          "android": "com.ol1n.duolingocards.decks_all_s4",
+          "price_usd": 0.99,
+          "kind": "all_bundle",
+          "verified": false
+        }
+      ],
       "kids": false,
       "pass_since": null,
       "notes": "Deck products are non-consumable (iap_service.dart). Pass unlocks every deck."
@@ -56,6 +393,148 @@
       "unlock_value_usd": 1.98,
       "unlocks": [
         "2 filter collections"
+      ],
+      "products": [
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.art_unlock",
+          "android": "com.ol1n.mirrorbooth.collection.art_unlock",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.fantasy_unlock",
+          "android": "com.ol1n.mirrorbooth.collection.fantasy_unlock",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.mosaic",
+          "android": "com.ol1n.mirrorbooth.collection.mosaic",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.halftone",
+          "android": "com.ol1n.mirrorbooth.collection.halftone",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.sketch",
+          "android": "com.ol1n.mirrorbooth.collection.sketch",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.optics",
+          "android": "com.ol1n.mirrorbooth.collection.optics",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.kaleido",
+          "android": "com.ol1n.mirrorbooth.collection.kaleido",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.tiles",
+          "android": "com.ol1n.mirrorbooth.collection.tiles",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.glitch",
+          "android": "com.ol1n.mirrorbooth.collection.glitch",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.vhs",
+          "android": "com.ol1n.mirrorbooth.collection.vhs",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.face",
+          "android": "com.ol1n.mirrorbooth.collection.face",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.layers",
+          "android": "com.ol1n.mirrorbooth.collection.layers",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.paint",
+          "android": "com.ol1n.mirrorbooth.collection.paint",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.color",
+          "android": "com.ol1n.mirrorbooth.collection.color",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.light",
+          "android": "com.ol1n.mirrorbooth.collection.light",
+          "price_usd": 0.99,
+          "kind": "single",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.all_unlock",
+          "android": "com.ol1n.mirrorbooth.collection.all_unlock",
+          "price_usd": 4.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.all_unlock_s1",
+          "android": "com.ol1n.mirrorbooth.collection.all_unlock_s1",
+          "price_usd": 3.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.all_unlock_s2",
+          "android": "com.ol1n.mirrorbooth.collection.all_unlock_s2",
+          "price_usd": 2.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.all_unlock_s3",
+          "android": "com.ol1n.mirrorbooth.collection.all_unlock_s3",
+          "price_usd": 1.99,
+          "kind": "all_bundle",
+          "verified": false
+        },
+        {
+          "ios": "com.ol1n.mirrorbooth.collection.all_unlock_s4",
+          "android": "com.ol1n.mirrorbooth.collection.all_unlock_s4",
+          "price_usd": 0.99,
+          "kind": "all_bundle",
+          "verified": false
+        }
       ],
       "kids": false,
       "pass_since": null,
