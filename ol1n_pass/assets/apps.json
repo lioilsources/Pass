@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-07",
+  "updated": "2026-12-18",
   "entitlement": "all_apps",
   "pass": {
     "name": "Ol1n Pass",
@@ -13,6 +13,55 @@
     "android_yearly_base_plan": "yearly"
   },
   "apps": [
+    {
+      "slug": "orbitrontactics",
+      "name": "Archion",
+      "ios_bundle_id": "com.ol1n.orbitronTactics",
+      "android_package": "com.ol1n.orbitronTactics",
+      "appstore_id": "6786616881",
+      "appstore_url": "https://apps.apple.com/app/id6786616881",
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.orbitronTactics",
+      "unlock_value_usd": 22.77,
+      "unlocks": [
+        "20 fleet and world packs",
+        "3 unit packs (Ace, Phantom, Striker)"
+      ],
+      "kids": false,
+      "pass_since": null,
+      "notes": "Store state 2026-12-17. 23 single packs approved in ASC (excl. pack.all and Commander Edition); no IAP on Google Play yet."
+    },
+    {
+      "slug": "lexify",
+      "name": "Lexify",
+      "ios_bundle_id": "com.ol1n.duolingoCards",
+      "android_package": "com.ab.duolingoCards",
+      "appstore_id": "6784602743",
+      "appstore_url": "https://apps.apple.com/app/id6784602743",
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ab.duolingoCards",
+      "unlock_value_usd": 21.78,
+      "unlocks": [
+        "22 flashcard decks"
+      ],
+      "kids": false,
+      "pass_since": null,
+      "notes": "Store state 2026-12-17. 22 deck IAPs approved in ASC and active on Play (excl. decks_all tiers)."
+    },
+    {
+      "slug": "mirrorbooth",
+      "name": "Mirror Booth",
+      "ios_bundle_id": "com.ol1n.mirrorbooth",
+      "android_package": "com.ab.mirrorbooth",
+      "appstore_id": "6767824892",
+      "appstore_url": "https://apps.apple.com/app/id6767824892",
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ab.mirrorbooth",
+      "unlock_value_usd": 14.85,
+      "unlocks": [
+        "15 filter collections"
+      ],
+      "kids": false,
+      "pass_since": null,
+      "notes": "Store state 2026-12-17. 15 collection unlocks (excl. all_unlock tiers and the two legacy consumables)."
+    },
     {
       "slug": "kirian",
       "name": "Kirian",
@@ -27,39 +76,74 @@
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Skins are non-consumable per-skin IAPs (skin_store_service.dart). Pass unlocks all skins."
+      "notes": "Store state 2026-12-17. 14 skins approved in ASC; 7 more skins and skins_all tiers still missing metadata in ASC."
     },
     {
-      "slug": "lexify",
-      "name": "Lexify",
-      "ios_bundle_id": "com.ol1n.duolingoCards",
-      "android_package": "com.ol1n.duolingoCards",
-      "appstore_id": "6784602743",
-      "appstore_url": "https://apps.apple.com/app/id6784602743",
-      "playstore_url": null,
-      "unlock_value_usd": 10.89,
+      "slug": "kaceny",
+      "name": "Kačeny",
+      "ios_bundle_id": "com.ol1n.kaceny",
+      "android_package": "com.ol1n.kaceny",
+      "appstore_id": null,
+      "appstore_url": null,
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.kaceny",
+      "unlock_value_usd": 9.9,
       "unlocks": [
-        "11 flashcard decks"
+        "10 duck packs"
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Deck products are non-consumable (iap_service.dart). Pass unlocks every deck."
+      "notes": "Store state 2026-12-17. 10 packs active on Play (excl. pack.all); App Store release rejected (1.0.2), IAPs ready to submit."
     },
     {
-      "slug": "mirrorbooth",
-      "name": "Mirror Booth Photos",
-      "ios_bundle_id": "com.ol1n.mirrorbooth",
-      "android_package": "com.ab.mirrorbooth",
-      "appstore_id": "6767824892",
-      "appstore_url": "https://apps.apple.com/app/id6767824892",
-      "playstore_url": null,
-      "unlock_value_usd": 1.98,
+      "slug": "handwrittenstickers",
+      "name": "Handwritten Stickers",
+      "ios_bundle_id": "com.ol1n.handwrittenStickers",
+      "android_package": "com.ol1n.handwrittenStickers",
+      "appstore_id": null,
+      "appstore_url": null,
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.handwrittenStickers",
+      "unlock_value_usd": 7.92,
       "unlocks": [
-        "2 filter collections"
+        "7 sticker packs",
+        "saving your own presets"
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Has in_app_purchase; unlock value to be filled in from the app's product list."
+      "notes": "Store state 2026-12-17. 8 unlocks active on Play (excl. pack.all); not on the App Store yet."
+    },
+    {
+      "slug": "webtoon",
+      "name": "Toonfork",
+      "ios_bundle_id": "com.ol1n.webtoon",
+      "android_package": "com.ol1n.webtoon",
+      "appstore_id": "6825365010",
+      "appstore_url": "https://apps.apple.com/app/id6825365010",
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.webtoon",
+      "unlock_value_usd": 6.93,
+      "unlocks": [
+        "4 comic packs",
+        "2 gamebooks",
+        "your own narrator voice"
+      ],
+      "kids": false,
+      "pass_since": null,
+      "notes": "Store state 2026-12-17. 6 packs approved in ASC + voice_clone (active on Play, ready to submit in ASC); excl. bundle_all."
+    },
+    {
+      "slug": "doodlebugs",
+      "name": "Doodlebugs Revival",
+      "ios_bundle_id": "com.ol1n.doodlebugsRevival",
+      "android_package": "com.ol1n.doodlebugsRevival",
+      "appstore_id": "6785406119",
+      "appstore_url": "https://apps.apple.com/app/id6785406119",
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.doodlebugsRevival",
+      "unlock_value_usd": 3.96,
+      "unlocks": [
+        "4 paint packs"
+      ],
+      "kids": false,
+      "pass_since": null,
+      "notes": "Store state 2026-12-17. 4 skin packs approved in ASC (excl. skins_all_packs); Play has no IAP yet."
     },
     {
       "slug": "poetrystream",
@@ -69,17 +153,65 @@
       "appstore_id": "6767237393",
       "appstore_url": "https://apps.apple.com/app/id6767237393",
       "playstore_url": "https://play.google.com/store/apps/details?id=com.ab.PoetryStreamSC",
-      "unlock_value_usd": 1.98,
+      "unlock_value_usd": 2.58,
       "unlocks": [
         "2 poetry collections"
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Paid collections are non-consumable. Unlock value to be filled in."
+      "notes": "Store state 2026-12-17. 2 collections at the 1.29 USD tier (CZK 29 in ASC, USD 1.29 on Play), not the standard 0.99."
+    },
+    {
+      "slug": "storyteller",
+      "name": "Pohádkomat",
+      "ios_bundle_id": "com.ol1n.storyteller",
+      "android_package": "com.ol1n.storyteller",
+      "appstore_id": "6816062136",
+      "appstore_url": "https://apps.apple.com/app/id6816062136",
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.storyteller",
+      "unlock_value_usd": 1.98,
+      "unlocks": [
+        "2 fairy tale packs"
+      ],
+      "kids": false,
+      "pass_since": null,
+      "notes": "Store state 2026-12-17. 2 story packs approved in ASC and active on Play."
+    },
+    {
+      "slug": "papanek",
+      "name": "Papánek",
+      "ios_bundle_id": "com.ol1n.papanek",
+      "android_package": "com.ol1n.papanek",
+      "appstore_id": null,
+      "appstore_url": null,
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.papanek",
+      "unlock_value_usd": 0.99,
+      "unlocks": [
+        "Christmas cookies recipe pack"
+      ],
+      "kids": false,
+      "pass_since": null,
+      "notes": "Store state 2026-12-17. Only pack.christmas is active on Play; 7 more cuisine packs + pack.all are drafts. Not on the App Store yet."
+    },
+    {
+      "slug": "behanek",
+      "name": "Běhánek",
+      "ios_bundle_id": "com.ol1n.behanek",
+      "android_package": "com.ol1n.behanek",
+      "appstore_id": null,
+      "appstore_url": null,
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.behanek",
+      "unlock_value_usd": 0.99,
+      "unlocks": [
+        "GPX import"
+      ],
+      "kids": false,
+      "pass_since": null,
+      "notes": "Store state 2026-12-17. gpx_import active on Play; App Store release rejected (1.0.0)."
     },
     {
       "slug": "puff",
-      "name": "Puff: Pressure Blast",
+      "name": "Puff",
       "ios_bundle_id": "com.ol1n.puff",
       "android_package": "com.ol1n.puff",
       "appstore_id": "6808586613",
@@ -89,54 +221,21 @@
       "unlocks": [],
       "kids": false,
       "pass_since": null,
-      "notes": "No IAP today. Candidate for a 'Pass bonus' (e.g. extra environments) rather than an unlock."
+      "notes": "Store state 2026-12-17. No IAP today. Candidate for a 'Pass bonus' (e.g. extra environments) rather than an unlock."
     },
     {
       "slug": "swypekids",
-      "name": "Swype Kids",
+      "name": "SwypeKids",
       "ios_bundle_id": "com.ol1n.SwypeKids",
       "android_package": "com.ab.SwypeKids",
-      "appstore_id": null,
-      "appstore_url": null,
-      "playstore_url": null,
+      "appstore_id": "6785485866",
+      "appstore_url": "https://apps.apple.com/app/id6785485866",
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ab.SwypeKids",
       "unlock_value_usd": null,
       "unlocks": [],
       "kids": true,
       "pass_since": null,
-      "notes": "Kids Category: no login without a parental gate. TestFlight only as of 2026-11-01."
-    },
-    {
-      "slug": "handwrittenstickers",
-      "name": "Handwritten Stickers",
-      "ios_bundle_id": "com.ol1n.handwrittenStickers",
-      "android_package": "com.ol1n.handwrittenStickers",
-      "appstore_id": null,
-      "appstore_url": null,
-      "playstore_url": null,
-      "unlock_value_usd": 5.94,
-      "unlocks": [
-        "5 sticker packs",
-        "saving your own presets"
-      ],
-      "kids": false,
-      "pass_since": null,
-      "notes": "Has in_app_purchase; no public release yet."
-    },
-    {
-      "slug": "behanek",
-      "name": "Běhánek",
-      "ios_bundle_id": "cz.ol1n.behanek",
-      "android_package": "cz.ol1n.behanek",
-      "appstore_id": null,
-      "appstore_url": null,
-      "playstore_url": null,
-      "unlock_value_usd": 0.99,
-      "unlocks": [
-        "GPX import"
-      ],
-      "kids": false,
-      "pass_since": null,
-      "notes": "Has in_app_purchase; not in the store catalog yet."
+      "notes": "Store state 2026-12-17. Kids Category: no login without a parental gate. No IAP today."
     }
   ]
 }

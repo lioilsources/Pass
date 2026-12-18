@@ -20,7 +20,7 @@ void main() {
       // is every app with approved one-time IAPs (`passctl asc iaps`).
       expect(catalog.appsWithPass, isEmpty);
       expect(catalog.totalUnlockValueUsd, 0);
-      expect(catalog.totalListedValueUsd, closeTo(35.64, 0.001));
+      expect(catalog.totalListedValueUsd, closeTo(108.51, 0.001));
       expect(catalog.comingSoon.length, catalog.apps.length);
     });
 
