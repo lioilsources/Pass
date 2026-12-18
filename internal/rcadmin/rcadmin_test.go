@@ -25,7 +25,7 @@ func TestExpectedProducts(t *testing.T) {
 
 func TestCheckAndApply(t *testing.T) {
 	cat, _ := catalog.Default()
-	cat.Apps = cat.Apps[:1] // kirian only
+	cat.Apps = []catalog.App{*cat.Find("kirian")} // kirian only, wherever it sits in the catalog
 	products := []Product{
 		{ID: "p1", StoreIdentifier: "com.ol1n.pass.lifetime.kirian", Type: "one_time", AppID: "ios1"},
 	}

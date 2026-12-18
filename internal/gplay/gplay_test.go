@@ -88,7 +88,7 @@ func TestProvisionIdempotent(t *testing.T) {
 	if f.writes != 2 {
 		t.Fatalf("second run wrote: %d", f.writes)
 	}
-	if !strings.Contains(out.String(), "subscription pass_yearly exists in com.ol1n.duolingoCards") {
+	if !strings.Contains(out.String(), "subscription pass_yearly exists in com.ab.duolingoCards") {
 		t.Fatal(out.String())
 	}
 }
