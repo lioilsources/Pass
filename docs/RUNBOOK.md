@@ -80,10 +80,12 @@ passctl asc products apply --app kirian     # založí chybějící
 Oba obchody najednou s klíči z checkoutu Distribution: `scripts/store-products.sh kirian` (plán),
 `scripts/store-products.sh kirian apply` (zápis).
 Co `apply` udělá: non-consumable `com.ol1n.pass.lifetime.<slug>` (reference name „Ol1n Pass“,
-Family Sharing **zapnuté**, review note z CONTRACTS §2), lokalizaci `en-US` (display name
-„Ol1n Pass“, description), price schedule s base territory USA a price pointem nejblíž 49,99 USD;
-subscription group `ol1n_pass` a v ní `com.ol1n.pass.yearly.<slug>` (P1Y, lokalizace, cena nejblíž
-14.99 USD). Druhé spuštění nic nemění.
+bez Family Sharing a bez review note, API je odmítá), lokalizaci `en-US` (display name
+„Ol1n Pass“, description), dostupnost ve všech zemích a price schedule s base territory USA: zaváděcí
+cena z `pass.intro` v katalogu (i po zemích), po jejím konci 49,99 USD. Když App Store některou částku
+nenabízí, cena se nezaloží a vypíšou se nejbližší. Jen s `--yearly` navíc subscription group
+`ol1n_pass` a v ní `com.ol1n.pass.yearly.<slug>` (P1Y, lokalizace, 14.99 USD, Family Sharing zapnuté
+už při založení). Druhé spuštění nic nemění, ani cenu.
 
 ### 2.3 Co zůstává ruční
 1. **Review screenshot** u každého IAP: screenshot paywallu se seznamem appek (plán §2.1). Nahraj
@@ -92,8 +94,8 @@ subscription group `ol1n_pass` a v ní `com.ol1n.pass.yearly.<slug>` (P1Y, lokal
    spolu s binárkou (In-App Purchases and Subscriptions sekce ve verzi). Další už jdou samostatně.
 3. **App Review notes** verze: text z CONTRACTS §2 + sandbox test account (Users and Access →
    Sandbox → Testers; pro Pass jeden sdílený tester, aby reviewer viděl cross-app efekt).
-4. Ověř **Family Sharing** toggle u lifetime (apply ho nastaví; v UI zkontroluj, po zapnutí se nedá
-   vypnout).
+4. **Family Sharing** a **review note** u lifetime: `apply` je nenastaví, jen vypíše. Family Sharing
+   zapni v UI až po Olinově souhlasu, nedá se vypnout.
 5. Pokud se roční varianta zatím nespouští (plán §6), nech subscription ve stavu *Missing Metadata*
    a do verze ji nezařazuj — RC offering `pass` pak `$rc_annual` pro tu appku prostě nemá a paywall
    kartu skryje.

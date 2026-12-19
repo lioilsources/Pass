@@ -23,7 +23,7 @@ Zdroj pravdy pro identifikátory a rozhraní. Když se tu něco změní, mění 
 | Google Play | `pass_lifetime` (one-time, per package) | `pass_yearly`, base plan `yearly` (P1Y) |
 
 Display name všude „Ol1n Pass“ / „Ol1n Pass Yearly“. Ceny: lifetime **49,99 USD**, yearly **14.99 USD**
-(Apple price point tier nejblíž, Play `otherRegionsConfig` USD + EUR). Family Sharing u lifetime zapnuté.
+(Apple price point tier nejblíž, Play `otherRegionsConfig` USD + EUR). Family Sharing u lifetime se zapíná ručně (RUNBOOK §2.3).
 
 Review note (stejná u všech IAP): *„Ol1n Pass is a non-consumable purchased via In-App Purchase;
 the entitlement is shared across our own apps via our server (RevenueCat). Test account: …“*
