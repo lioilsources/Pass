@@ -45,6 +45,9 @@ jako fallback.
     "lifetime_usd": 49.99, "yearly_usd": 14.99,
     "lifetime_tiers": [                // volitelné; chybí = jen stupeň 0 za lifetime_usd (jako dřív)
       {"min_credit_usd": 0, "price_usd": 49.99}, {"min_credit_usd": 10, "price_usd": 39.99}, …],
+    "intro": {                         // volitelné; zaváděcí cena lifetime, vylučuje se s lifetime_tiers
+      "price_usd": 24.99, "ends": "2027-01-31",   // poslední den; od dalšího platí lifetime_usd
+      "regional": [{"territory": "CZE", "region": "CZ", "currency": "CZK", "amount": 499}]},
     "landing_url": "https://olin.now/pass",
     "catalog_url": "https://olin.now/pass.json",
     "api_url": "https://pass.ol1n.com",

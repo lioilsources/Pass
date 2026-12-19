@@ -38,7 +38,7 @@ type API interface {
 	CreateIAPLocalization(ctx context.Context, iapID, locale, name, desc string) error
 	HasIAPPriceSchedule(ctx context.Context, iapID string) (bool, error)
 	IAPPricePoint(ctx context.Context, iapID, territory string, price float64) (pricePointID string, err error)
-	CreateIAPPriceSchedule(ctx context.Context, iapID, baseTerritory, pricePointID string) error
+	CreateIAPPriceSchedule(ctx context.Context, iapID, baseTerritory string, prices []SchedulePrice) error
 	HasIAPAvailability(ctx context.Context, iapID string) (bool, error)
 	CreateIAPAvailability(ctx context.Context, iapID string, territories []string) error
 
@@ -55,6 +55,43 @@ type API interface {
 	CreateSubscriptionPrice(ctx context.Context, subID, pricePointID string) error
 	HasSubscriptionAvailability(ctx context.Context, subID string) (bool, error)
 	CreateSubscriptionAvailability(ctx context.Context, subID string, territories []string) error
+}
+
+// SchedulePrice is one entry of an in-app purchase price schedule. The price
+// applies from Start up to End, where the next one takes over (YYYY-MM-DD);
+// empty means open.
+type SchedulePrice struct {
+	PricePointID string
+	Start, End   string
+}
+
+// lifetimePrices resolves the price schedule of a lifetime product: one
+// open-ended price, or the introductory price followed by the full one. A
+// regional introductory price has no successor of its own; from End on the
+// country follows the price Apple converts from the base territory.
+func lifetimePrices(ctx context.Context, api API, iapID string, full float64, intro *catalog.Intro) ([]SchedulePrice, error) {
+	if intro == nil {
+		pp, err := api.IAPPricePoint(ctx, iapID, BaseTerritory, full)
+		return []SchedulePrice{{PricePointID: pp}}, err
+	}
+	from := intro.FullPriceFrom()
+	first, err := api.IAPPricePoint(ctx, iapID, BaseTerritory, intro.PriceUSD)
+	if err != nil {
+		return nil, err
+	}
+	then, err := api.IAPPricePoint(ctx, iapID, BaseTerritory, full)
+	if err != nil {
+		return nil, err
+	}
+	prices := []SchedulePrice{{PricePointID: first, End: from}, {PricePointID: then, Start: from}}
+	for _, r := range intro.Regional {
+		pp, err := api.IAPPricePoint(ctx, iapID, r.Territory, r.Amount)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", r.Territory, err)
+		}
+		prices = append(prices, SchedulePrice{PricePointID: pp, End: from})
+	}
+	return prices, nil
 }
 
 // Provision creates whatever is missing for one app and reports each step to w.
@@ -77,7 +114,7 @@ func Provision(ctx context.Context, api API, app catalog.App, pass catalog.Pass,
 	// ---- lifetime non-consumable: tier 0 and, when the catalog has tiers,
 	// one more product per complete-the-set tier ----
 	for k, tier := range pass.Tiers() {
-		if err := provisionLifetime(ctx, api, w, appID, app.Slug, k, tier, territories); err != nil {
+		if err := provisionLifetime(ctx, api, w, appID, app.Slug, k, tier, pass.Intro, territories); err != nil {
 			return err
 		}
 	}
@@ -162,7 +199,7 @@ func LifetimeReviewNote(k int) string {
 // provisionLifetime creates whatever is missing for one lifetime tier. It
 // never changes the price of an existing product: an existing price schedule
 // is left as it is, even when it differs from the catalog.
-func provisionLifetime(ctx context.Context, api API, w io.Writer, appID, slug string, k int, tier catalog.Tier, territories []string) error {
+func provisionLifetime(ctx context.Context, api API, w io.Writer, appID, slug string, k int, tier catalog.Tier, intro *catalog.Intro, territories []string) error {
 	say := func(format string, args ...any) { fmt.Fprintf(w, format+"\n", args...) }
 	productID := catalog.TierProductIDsFor(slug, k).IOS
 	note := LifetimeReviewNote(k)
@@ -191,14 +228,18 @@ func provisionLifetime(ctx context.Context, api API, w io.Writer, appID, slug st
 		func() error { return api.CreateIAPLocalization(ctx, iap.ID, Locale, LifetimeName, LifetimeDesc) }); err != nil {
 		return err
 	}
-	if err := ensure(ctx, w, fmt.Sprintf("%s price schedule %s %.2f USD", productID, BaseTerritory, tier.PriceUSD),
+	what := fmt.Sprintf("%s price schedule %s %.2f USD", productID, BaseTerritory, tier.PriceUSD)
+	if intro != nil {
+		what = fmt.Sprintf("%s price schedule %s %.2f USD through %s, then %.2f USD", productID, BaseTerritory, intro.PriceUSD, intro.Ends, tier.PriceUSD)
+	}
+	if err := ensure(ctx, w, what,
 		func() (bool, error) { return api.HasIAPPriceSchedule(ctx, iap.ID) },
 		func() error {
-			pp, err := api.IAPPricePoint(ctx, iap.ID, BaseTerritory, tier.PriceUSD)
+			prices, err := lifetimePrices(ctx, api, iap.ID, tier.PriceUSD, intro)
 			if err != nil {
 				return err
 			}
-			return api.CreateIAPPriceSchedule(ctx, iap.ID, BaseTerritory, pp)
+			return api.CreateIAPPriceSchedule(ctx, iap.ID, BaseTerritory, prices)
 		}); err != nil {
 		return err
 	}
@@ -368,29 +409,41 @@ func (l Live) IAPPricePoint(ctx context.Context, iapID, territory string, price 
 	return pickPricePoint(doc, price)
 }
 
-func (l Live) CreateIAPPriceSchedule(ctx context.Context, iapID, baseTerritory, pricePointID string) error {
+func (l Live) CreateIAPPriceSchedule(ctx context.Context, iapID, baseTerritory string, prices []SchedulePrice) error {
 	// https://developer.apple.com/documentation/appstoreconnectapi/inapppurchasepriceschedulecreaterequest
-	// manualPrices is an inline create: the price lives in `included` under a
+	// manualPrices is an inline create: each price lives in `included` under a
 	// temporary id and is referenced from the schedule's relationships.
-	const tmp = "${price-1}"
+	date := func(s string) any {
+		if s == "" {
+			return nil
+		}
+		return s
+	}
+	var tmps []string
+	var included []map[string]any
+	for i, p := range prices {
+		tmp := fmt.Sprintf("${price-%d}", i+1)
+		tmps = append(tmps, tmp)
+		included = append(included, map[string]any{
+			"type":       "inAppPurchasePrices",
+			"id":         tmp,
+			"attributes": map[string]any{"startDate": date(p.Start), "endDate": date(p.End)},
+			"relationships": map[string]any{
+				"inAppPurchaseV2":         rel("inAppPurchases", iapID),
+				"inAppPurchasePricePoint": rel("inAppPurchasePricePoints", p.PricePointID),
+			},
+		})
+	}
 	body := map[string]any{
 		"data": map[string]any{
 			"type": "inAppPurchasePriceSchedules",
 			"relationships": map[string]any{
 				"inAppPurchase": rel("inAppPurchases", iapID),
 				"baseTerritory": rel("territories", baseTerritory),
-				"manualPrices":  relMany("inAppPurchasePrices", []string{tmp}),
+				"manualPrices":  relMany("inAppPurchasePrices", tmps),
 			},
 		},
-		"included": []map[string]any{{
-			"type":       "inAppPurchasePrices",
-			"id":         tmp,
-			"attributes": map[string]any{"startDate": nil},
-			"relationships": map[string]any{
-				"inAppPurchaseV2":         rel("inAppPurchases", iapID),
-				"inAppPurchasePricePoint": rel("inAppPurchasePricePoints", pricePointID),
-			},
-		}},
+		"included": included,
 	}
 	_, err := l.C.Post(ctx, "/v1/inAppPurchasePriceSchedules", body)
 	return err

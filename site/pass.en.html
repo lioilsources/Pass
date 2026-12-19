@@ -11,6 +11,7 @@
   <p class="pass-kicker">Ol1n Pass</p>
   <h1>One purchase. Every app. Forever.</h1>
   <p class="pass-lead">Ol1n Pass unlocks every premium feature in all of my apps on the App Store and Google Play — and in the ones that have not shipped yet. It costs $49.99, once. More apps are on the way, and each one joins the Pass at no extra cost.</p>
+  <p class="pass-lead" data-intro hidden>Introductory price until January 31, 2027: $24.99. Then $49.99.</p>
 
   <div class="pass-value" aria-live="polite" hidden>
     <div><span class="lbl">Value of every unlock today</span><span class="num" data-total>—</span></div>
@@ -104,7 +105,7 @@
   <details><summary>Does Family Sharing work?</summary><p>On the App Store yes, the Pass has it turned on. Google Play Family Library is under consideration; the current state is on the paywall in the app.</p></details>
   <details><summary>What about the kids' apps?</summary><p>Kids' apps never require a sign-in. On iPhone the Pass works without an account; on Android the Google account link sits behind a parental gate and is an optional step.</p></details>
   <details><summary>What if I return the Pass?</summary><p>Refunds are handled by the App Store or Google Play under their rules. After a refund the Pass disappears from every app at the same time.</p></details>
-  <details><summary>Is $49.99 really fixed?</summary><p>Yes. Every new app gives you more for the same price; the price of the Pass does not change. Whoever buys earlier gets every future app at no extra cost.</p></details>
+  <details><summary>Is $49.99 really fixed?</summary><p>Yes, once the introductory price ends on January 31, 2027. Every new app gives you more for the same price. Whoever buys earlier gets every future app at no extra cost.</p></details>
 </section>
 
 <p class="pass-foot">The purchase always goes through the App Store or Google Play. The entitlement is shared between the apps through my server; there are no licence keys outside the stores.</p>
@@ -136,6 +137,7 @@
       box.appendChild(card);
     });
     var tot = document.querySelector('[data-total]'); if (tot) tot.textContent = usd(total);
+    var intro = cat.pass && cat.pass.intro, note = document.querySelector('[data-intro]'); if (intro && note && new Date() < new Date(intro.ends + 'T24:00:00')) note.hidden = false;
     var pr = document.querySelector('[data-price]'); if (pr && cat.pass && cat.pass.lifetime_usd) pr.textContent = usd(cat.pass.lifetime_usd);
     // Show the value comparison only once the apps are worth more than the Pass.
     var box2 = document.querySelector('.pass-value'); if (box2 && cat.pass && total > cat.pass.lifetime_usd) box2.hidden = false;

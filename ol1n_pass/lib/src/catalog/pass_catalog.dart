@@ -66,12 +66,37 @@ class PassApp {
       v is String && v.isNotEmpty ? Uri.tryParse(v) : null;
 }
 
+/// Introductory price of the lifetime Pass, valid through [ends]. The Pass was
+/// never sold at the full price before, so this is never shown as a discount.
+class PassIntro {
+  const PassIntro({required this.priceUsd, required this.ends});
+
+  /// Null when the entry is missing or malformed: the paywall then simply
+  /// shows no note.
+  static PassIntro? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final price = json['price_usd'];
+    final ends = DateTime.tryParse('${json['ends']}');
+    if (price is! num || ends == null) return null;
+    return PassIntro(priceUsd: price.toDouble(), ends: ends);
+  }
+
+  final double priceUsd;
+
+  /// Last day of the introductory price (local midnight at its start).
+  final DateTime ends;
+
+  bool activeAt(DateTime now) =>
+      now.isBefore(DateTime(ends.year, ends.month, ends.day + 1));
+}
+
 /// Pass-level facts from `apps.json` → `pass`.
 class PassInfo {
   const PassInfo({
     required this.name,
     required this.lifetimeUsd,
     required this.yearlyUsd,
+    this.intro,
     required this.landingUrl,
     required this.catalogUrl,
     required this.apiUrl,
@@ -81,6 +106,7 @@ class PassInfo {
         name: json['name'] as String? ?? 'Ol1n Pass',
         lifetimeUsd: (json['lifetime_usd'] as num).toDouble(),
         yearlyUsd: (json['yearly_usd'] as num?)?.toDouble(),
+        intro: PassIntro.fromJson(json['intro']),
         landingUrl: Uri.parse(json['landing_url'] as String),
         catalogUrl: Uri.parse(json['catalog_url'] as String),
         apiUrl: Uri.parse(json['api_url'] as String),
@@ -89,6 +115,7 @@ class PassInfo {
   final String name;
   final double lifetimeUsd;
   final double? yearlyUsd;
+  final PassIntro? intro;
   final Uri landingUrl;
   final Uri catalogUrl;
   final Uri apiUrl;

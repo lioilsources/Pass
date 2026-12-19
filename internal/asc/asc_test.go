@@ -273,6 +273,7 @@ func TestLiveProvisionIdempotent(t *testing.T) {
 	c, _ := New("K", "I", pemBytes)
 	c.BaseURL = srv.URL
 	cat, _ := catalog.Default()
+	cat.Pass.Intro = nil
 	cat.Pass.LifetimeTiers = nil // the HTTP fake knows one IAP; tiers are covered by TestProvisionTiers
 	app := *cat.Find("kirian")
 

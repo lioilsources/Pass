@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../api/pass_api_client.dart';
+import '../catalog/pass_catalog.dart';
 import '../pass_models.dart';
 import '../pass_service.dart';
 import 'pass_apps_list.dart';
@@ -46,7 +47,11 @@ class PassPaywall extends StatefulWidget {
     this.showGoogleLink = false,
     this.padding = const EdgeInsets.all(16),
     this.preferIosStore,
+    this.now = DateTime.now,
   });
+
+  /// Clock for the introductory price note; tests pass a fixed one.
+  final DateTime Function() now;
 
   /// Passed to [PassAppsList]; defaults to the running platform.
   final bool? preferIosStore;
@@ -227,11 +232,14 @@ class _PassPaywallState extends State<PassPaywall> {
     ];
   }
 
-  List<Widget> _offer(BuildContext context, PassStrings s, PassState state, catalog) {
+  List<Widget> _offer(BuildContext context, PassStrings s, PassState state, PassCatalog? catalog) {
     final theme = Theme.of(context);
     final unlock = widget.appUnlock;
     final totalValue = catalog?.totalUnlockValueUsd ?? 0.0;
-    final lifetimeUsd = catalog?.pass.lifetimeUsd ?? 49.99;
+    final fullUsd = catalog?.pass.lifetimeUsd ?? 49.99;
+    final offered = catalog?.pass.intro;
+    final intro = offered != null && offered.activeAt(widget.now()) ? offered : null;
+    final lifetimeUsd = intro?.priceUsd ?? fullUsd;
     final yearlyUsd = catalog?.pass.yearlyUsd;
     return [
       if (unlock != null)
@@ -249,6 +257,7 @@ class _PassPaywallState extends State<PassPaywall> {
         key: const ValueKey('pass-card-lifetime'),
         title: s.lifetime,
         subtitle: s.lifetimeBlurb,
+        note: intro == null ? null : s.introNote(intro.ends, PassStrings.usd(fullUsd)),
         price: state.lifetimePrice ?? PassStrings.usd(lifetimeUsd),
         priceNote: s.oneTime,
         highlighted: true,
@@ -328,6 +337,7 @@ class _Card extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.price,
+    this.note,
     this.priceNote,
     this.buttonLabel,
     this.onPressed,
@@ -337,6 +347,7 @@ class _Card extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+  final String? note;
   final String? price;
   final String? priceNote;
   final String? buttonLabel;
@@ -363,6 +374,13 @@ class _Card extends StatelessWidget {
                   if (subtitle != null) ...[
                     const SizedBox(height: 4),
                     Text(subtitle!, style: theme.textTheme.bodySmall),
+                  ],
+                  if (note != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      note!,
+                      style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+                    ),
                   ],
                 ],
               ),

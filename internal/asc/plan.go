@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/lioilsources/Pass/internal/catalog"
 )
@@ -30,6 +31,13 @@ func Plan(app catalog.App, pass catalog.Pass, w io.Writer) error {
 	for k, t := range pass.Tiers() {
 		fmt.Fprintf(w, "    lifetime tier %d: %-40s %6.2f USD  min credit %6.2f USD\n",
 			k, catalog.TierProductIDsFor(app.Slug, k).IOS, t.PriceUSD, t.MinCreditUSD)
+	}
+	if in := pass.Intro; in != nil {
+		fmt.Fprintf(w, "    introductory price %.2f USD through %s", in.PriceUSD, in.Ends)
+		for _, r := range in.Regional {
+			fmt.Fprintf(w, ", %s %.2f %s", r.Territory, r.Amount, r.Currency)
+		}
+		fmt.Fprintln(w)
 	}
 	for i, s := range p.Steps {
 		fmt.Fprintf(w, "%2d. %s\n", i+1, s)
@@ -74,11 +82,22 @@ func (p *Planner) HasIAPPriceSchedule(_ context.Context, iapID string) (bool, er
 
 func (p *Planner) IAPPricePoint(_ context.Context, iapID, territory string, price float64) (string, error) {
 	p.step("GET /v2/inAppPurchases/%s/pricePoints?filter[territory]=%s → price point with customerPrice %.2f", iapID, territory, price)
-	return "<price-point-id>", nil
+	return fmt.Sprintf("<price-point %s %.2f>", territory, price), nil
 }
 
-func (p *Planner) CreateIAPPriceSchedule(_ context.Context, iapID, baseTerritory, pricePointID string) error {
-	p.step("POST /v1/inAppPurchasePriceSchedules {baseTerritory %s, manualPrices → %s} for %s", baseTerritory, pricePointID, iapID)
+func (p *Planner) CreateIAPPriceSchedule(_ context.Context, iapID, baseTerritory string, prices []SchedulePrice) error {
+	var parts []string
+	for _, sp := range prices {
+		s := sp.PricePointID
+		if sp.Start != "" {
+			s += " from " + sp.Start
+		}
+		if sp.End != "" {
+			s += " until " + sp.End
+		}
+		parts = append(parts, s)
+	}
+	p.step("POST /v1/inAppPurchasePriceSchedules {baseTerritory %s, manualPrices → %s} for %s", baseTerritory, strings.Join(parts, ", "), iapID)
 	return nil
 }
 

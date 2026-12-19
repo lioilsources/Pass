@@ -128,6 +128,18 @@ class PassStrings {
   final String error;
   final String openStore;
 
+  /// "Introductory price through 31 January, then the full price."
+  String introNote(DateTime ends, String fullPrice) {
+    if (identical(this, cs)) {
+      return 'Zaváděcí cena do ${ends.day}. ${ends.month}. ${ends.year}, potom $fullPrice.';
+    }
+    const months = [
+      'January', 'February', 'March', 'April', 'May', 'June', 'July', //
+      'August', 'September', 'October', 'November', 'December',
+    ];
+    return 'Introductory price until ${months[ends.month - 1]} ${ends.day}, ${ends.year}, then $fullPrice.';
+  }
+
   /// `$49.99` / `$14.99` style formatting for catalog USD values.
   static String usd(double value) =>
       value == value.roundToDouble() ? '\$${value.round()}' : '\$${value.toStringAsFixed(2)}';
