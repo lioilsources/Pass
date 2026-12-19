@@ -148,7 +148,8 @@ func YearlySubscription(pkg string, pass catalog.Pass) *androidpublisher.Subscri
 	}
 }
 
-// Provision creates whatever is missing for one app's package.
+// Provision creates whatever is missing for one app's package. A pass without
+// a yearly price gets only the lifetime product.
 func Provision(ctx context.Context, api API, app catalog.App, pass catalog.Pass, w io.Writer) error {
 	pkg := app.AndroidPackage
 	say := func(format string, args ...any) { fmt.Fprintf(w, format+"\n", args...) }
@@ -176,6 +177,9 @@ func Provision(ctx context.Context, api API, app catalog.App, pass catalog.Pass,
 		}
 	}
 
+	if pass.YearlyUSD <= 0 {
+		return nil
+	}
 	if _, err := api.GetSubscription(ctx, pkg, catalog.AndroidYearlySKU); IsNotFound(err) {
 		if err := api.CreateSubscription(ctx, pkg, catalog.AndroidYearlySKU, YearlySubscription(pkg, pass)); err != nil {
 			return fmt.Errorf("create %s: %w", catalog.AndroidYearlySKU, err)

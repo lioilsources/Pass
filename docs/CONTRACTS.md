@@ -46,7 +46,7 @@ jako fallback.
     "lifetime_tiers": [                // volitelné; chybí = jen stupeň 0 za lifetime_usd (jako dřív)
       {"min_credit_usd": 0, "price_usd": 49.99}, {"min_credit_usd": 10, "price_usd": 39.99}, …],
     "intro": {                         // volitelné; zaváděcí cena lifetime, vylučuje se s lifetime_tiers
-      "price_usd": 24.99, "ends": "2027-01-31",   // poslední den; od dalšího platí lifetime_usd
+      "price_usd": 19.99, "ends": "2027-01-31",   // poslední den; od dalšího platí lifetime_usd
       "regional": [{"territory": "CZE", "region": "CZ", "currency": "CZK", "amount": 499}]},
     "landing_url": "https://olin.now/pass",
     "catalog_url": "https://olin.now/pass.json",
@@ -120,7 +120,7 @@ passctl catalog value                       # vytiskne total_unlock_value_usd
 passctl asc iaps --app <slug>|--all         # jen čtení: existující IAP, stav, cena v USD a hodnota unlocků
 passctl asc iaps --app <slug> --json        # totéž ve tvaru apps.json `products`
 passctl asc products plan  --app <slug>     # co by se vytvořilo (dry-run), bez sítě
-passctl asc products apply --app <slug>     # ASC API: IAP lifetime + yearly (group, localization, price), idempotentní
+passctl asc products apply --app <slug>     # ASC API: IAP lifetime (localization, price), idempotentní; yearly jen s --yearly
 passctl play products plan|apply --app <slug>
 passctl rc check                            # RC REST v2: produkty ↔ entitlement all_apps ↔ offering pass
 passctl rc products apply                   # založí v RC chybějící produkty a přiřadí k all_apps

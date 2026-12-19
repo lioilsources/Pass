@@ -77,6 +77,8 @@ export ASC_KEY_ID=… ASC_ISSUER_ID=… ASC_PRIVATE_KEY_PATH=…
 passctl asc products plan  --app kirian     # vypíše, co by vzniklo; bez sítě
 passctl asc products apply --app kirian     # založí chybějící
 ```
+Oba obchody najednou s klíči z checkoutu Distribution: `scripts/store-products.sh kirian` (plán),
+`scripts/store-products.sh kirian apply` (zápis).
 Co `apply` udělá: non-consumable `com.ol1n.pass.lifetime.<slug>` (reference name „Ol1n Pass“,
 Family Sharing **zapnuté**, review note z CONTRACTS §2), lokalizaci `en-US` (display name
 „Ol1n Pass“, description), price schedule s base territory USA a price pointem nejblíž 49,99 USD;
