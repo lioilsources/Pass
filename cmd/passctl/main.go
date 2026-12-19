@@ -30,15 +30,16 @@ const usage = `passctl — Ol1n Pass operator CLI
   passctl catalog check                      validate catalog/apps.json
   passctl catalog value                      total unlock value in USD
   passctl asc  products plan  --app <slug>   App Store Connect: what apply would create (no network)
-  passctl asc  products apply --app <slug>   App Store Connect: create missing IAP + subscription
+  passctl asc  products apply --app <slug>   App Store Connect: create the missing IAP
   passctl asc  iaps --app <slug>             App Store Connect: list existing IAPs and their US prices (read-only; --json: apps.json products shape)
   passctl play products plan  --app <slug>   Google Play: what apply would create (no network)
-  passctl play products apply --app <slug>   Google Play: create missing one-time product + subscription
+  passctl play products apply --app <slug>   Google Play: create the missing one-time product
   passctl play intro end      --app <slug>   Google Play: raise the Pass to the full price once the introductory price is over
   passctl rc   check                         RevenueCat: products ↔ entitlement all_apps ↔ offering pass
   passctl rc   products apply                RevenueCat: create missing products, attach to all_apps
 
-Common flags: --catalog <path> (default catalog/apps.json), --json (catalog commands), --all (asc/play: every app).
+Common flags: --catalog <path> (default catalog/apps.json), --json (catalog commands), --all (asc/play: every app),
+--yearly (asc/play products: the yearly subscription too; not on sale yet).
 Env: ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY_PATH · GOOGLE_PLAY_SERVICE_ACCOUNT_JSON · RC_SECRET_API_KEY RC_PROJECT_ID
 `
 
@@ -54,6 +55,7 @@ type common struct {
 	app         string
 	all         bool
 	jsonOut     bool
+	yearly      bool
 }
 
 func parse(args []string) (verbs []string, c common, err error) {
@@ -63,13 +65,14 @@ func parse(args []string) (verbs []string, c common, err error) {
 	fs.StringVar(&c.app, "app", "", "app slug")
 	fs.BoolVar(&c.all, "all", false, "every app in the catalog")
 	fs.BoolVar(&c.jsonOut, "json", false, "JSON output")
+	fs.BoolVar(&c.yearly, "yearly", false, "asc/play products: the yearly subscription too")
 	// Allow flags after the verbs: split them out first.
 	var flagArgs []string
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		if strings.HasPrefix(a, "-") {
 			flagArgs = append(flagArgs, a)
-			if !strings.Contains(a, "=") && i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") && a != "--all" && a != "-all" && a != "--json" && a != "-json" {
+			if !strings.Contains(a, "=") && i+1 < len(args) && !strings.HasPrefix(args[i+1], "-") && a != "--all" && a != "-all" && a != "--json" && a != "-json" && a != "--yearly" && a != "-yearly" {
 				flagArgs = append(flagArgs, args[i+1])
 				i++
 			}
@@ -104,6 +107,10 @@ func run(args []string) error {
 	var pass catalog.Pass
 	if cat != nil {
 		pass = cat.Pass.On(time.Now().Format(time.DateOnly))
+		// The yearly Pass is not on sale; create it only when asked to.
+		if !c.yearly {
+			pass.YearlyUSD = 0
+		}
 	}
 
 	switch strings.Join(verbs, " ") {

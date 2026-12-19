@@ -120,7 +120,7 @@ passctl catalog value                       # vytiskne total_unlock_value_usd
 passctl asc iaps --app <slug>|--all         # jen čtení: existující IAP, stav, cena v USD a hodnota unlocků
 passctl asc iaps --app <slug> --json        # totéž ve tvaru apps.json `products`
 passctl asc products plan  --app <slug>     # co by se vytvořilo (dry-run), bez sítě
-passctl asc products apply --app <slug>     # ASC API: IAP lifetime + yearly (group, localization, price), idempotentní
+passctl asc products apply --app <slug>     # ASC API: IAP lifetime (localization, price), idempotentní; yearly jen s --yearly
 passctl play products plan|apply --app <slug>
 passctl rc check                            # RC REST v2: produkty ↔ entitlement all_apps ↔ offering pass
 passctl rc products apply                   # založí v RC chybějící produkty a přiřadí k all_apps

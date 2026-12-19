@@ -95,7 +95,8 @@ func lifetimePrices(ctx context.Context, api API, iapID string, full float64, in
 }
 
 // Provision creates whatever is missing for one app and reports each step to w.
-// It never deletes or changes prices of existing products.
+// It never deletes or changes prices of existing products. A pass without a
+// yearly price gets only the lifetime product.
 func Provision(ctx context.Context, api API, app catalog.App, pass catalog.Pass, w io.Writer) error {
 	ids := catalog.ProductIDsFor(app.Slug)
 	say := func(format string, args ...any) { fmt.Fprintf(w, format+"\n", args...) }
@@ -117,6 +118,11 @@ func Provision(ctx context.Context, api API, app catalog.App, pass catalog.Pass,
 		if err := provisionLifetime(ctx, api, w, appID, app.Slug, k, tier, pass.Intro, territories); err != nil {
 			return err
 		}
+	}
+
+	if pass.YearlyUSD <= 0 {
+		say("manual: upload the review screenshot (paywall with the app list) in App Store Connect.")
+		return nil
 	}
 
 	// ---- yearly subscription ----
