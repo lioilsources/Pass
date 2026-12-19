@@ -14,6 +14,48 @@
           "region": "CZ",
           "currency": "CZK",
           "amount": 499
+        },
+        {
+          "territory": "GBR",
+          "region": "GB",
+          "currency": "GBP",
+          "amount": 15.49
+        },
+        {
+          "territory": "DEU",
+          "region": "DE",
+          "currency": "EUR",
+          "amount": 18.49
+        },
+        {
+          "territory": "ESP",
+          "region": "ES",
+          "currency": "EUR",
+          "amount": 18.49
+        },
+        {
+          "territory": "VNM",
+          "region": "VN",
+          "currency": "VND",
+          "amount": 499000
+        },
+        {
+          "territory": "UKR",
+          "region": "UA",
+          "currency": "UAH",
+          "amount": 899
+        },
+        {
+          "territory": "BRA",
+          "region": "BR",
+          "currency": "BRL",
+          "amount": 113.49
+        },
+        {
+          "territory": "JPN",
+          "region": "JP",
+          "currency": "JPY",
+          "amount": 3249
         }
       ],
       "ends": "2027-01-31"

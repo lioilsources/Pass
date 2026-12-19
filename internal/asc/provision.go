@@ -2,6 +2,7 @@ package asc
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/url"
@@ -84,12 +85,19 @@ func lifetimePrices(ctx context.Context, api API, iapID string, full float64, in
 		return nil, err
 	}
 	prices := []SchedulePrice{{PricePointID: first, End: from}, {PricePointID: then, Start: from}}
+	// Look every country up before giving up, so one run lists all the amounts
+	// the store does not offer.
+	var missing []error
 	for _, r := range intro.Regional {
 		pp, err := api.IAPPricePoint(ctx, iapID, r.Territory, r.Amount)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %w", r.Territory, err)
+			missing = append(missing, fmt.Errorf("%s: %w", r.Territory, err))
+			continue
 		}
 		prices = append(prices, SchedulePrice{PricePointID: pp, End: from})
+	}
+	if err := errors.Join(missing...); err != nil {
+		return nil, err
 	}
 	return prices, nil
 }
@@ -395,16 +403,26 @@ func pickPricePoint(doc *Document, price float64) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	var below, above float64
 	for _, pp := range pps {
-		if f, err := strconv.ParseFloat(pp.Str("customerPrice"), 64); err == nil && f == price {
+		f, err := strconv.ParseFloat(pp.Str("customerPrice"), 64)
+		switch {
+		case err != nil:
+		case f == price:
 			return pp.ID, nil
+		case f < price && f > below:
+			below = f
+		case f > price && (above == 0 || f < above):
+			above = f
 		}
 	}
-	var seen []string
-	for _, pp := range pps {
-		seen = append(seen, pp.Str("customerPrice"))
+	var near []string
+	for _, f := range []float64{below, above} {
+		if f > 0 {
+			near = append(near, strconv.FormatFloat(f, 'f', 2, 64))
+		}
 	}
-	return "", fmt.Errorf("asc: no price point for %.2f; available: %s", price, strings.Join(seen, " "))
+	return "", fmt.Errorf("asc: no price point for %.2f among %d; nearest: %s", price, len(pps), strings.Join(near, ", "))
 }
 
 func (l Live) IAPPricePoint(ctx context.Context, iapID, territory string, price float64) (string, error) {
