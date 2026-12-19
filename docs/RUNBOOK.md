@@ -191,3 +191,15 @@ Před **prvním** submitem každé nové appky:
 - [ ] review notes s textem z CONTRACTS §2
 - [ ] `make sync-site` → v `ol1n.now` commit + push + `make deploy` (katalog i landing se aktualizují)
 - [ ] PromoClown `projects.yaml`: appka má `hooks` zmínku o Passu, pokud ho má ([PROMO_WIRING](PROMO_WIRING.md))
+
+## Zaváděcí cena
+
+Cena a konec jsou v `catalog/apps.json` → `pass.intro`. Uvádí se jako zaváděcí („potom $49.99“), ne jako
+sleva z původní ceny: za plnou cenu se Pass nikdy neprodával.
+
+- **App Store:** `passctl asc products apply` založí cenový plán i s koncem, plná cena naskočí sama.
+  Po založení zkontroluj v App Store Connect, že Česko má po skončení cenu přepočtenou z USD.
+- **Google Play:** produkt vznikne za zaváděcí cenu. První den po konci spusť
+  `passctl play intro end --app <slug>`; dřív příkaz odmítne běžet.
+- Existujícím produktům `apply` cenu nemění. Posun konce akce je proto ruční změna v obou konzolích
+  a v katalogu.

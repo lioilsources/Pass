@@ -62,6 +62,11 @@ func (f *fake) InsertInApp(_ context.Context, pkg string, p *androidpublisher.In
 	f.writes++
 	return nil
 }
+func (f *fake) UpdateInApp(_ context.Context, pkg string, p *androidpublisher.InAppProduct) error {
+	f.inapps[pkg+"/"+p.Sku] = p
+	f.writes++
+	return nil
+}
 func (f *fake) GetSubscription(_ context.Context, pkg, id string) (*androidpublisher.Subscription, error) {
 	if s, ok := f.subs[pkg+"/"+id]; ok {
 		return s, nil
@@ -131,5 +136,34 @@ func TestProvisionKeepsExistingPrice(t *testing.T) {
 	}
 	if !strings.Contains(out.String(), "created one-time product pass_lifetime_s3 (tier 3) in com.ab.kiran (19.99 USD") {
 		t.Fatal(out.String())
+	}
+}
+
+func TestIntroPriceAndItsEnd(t *testing.T) {
+	cat, _ := catalog.Default()
+	cat.Pass.Intro = &catalog.Intro{PriceUSD: 24.99, Ends: "2027-01-31",
+		Regional: []catalog.RegionalPrice{{Territory: "CZE", Region: "CZ", Currency: "CZK", Amount: 499}}}
+	app := *cat.Find("kirian")
+	f := &fake{inapps: map[string]*androidpublisher.InAppProduct{}, subs: map[string]*androidpublisher.Subscription{}}
+	var out bytes.Buffer
+	if err := Provision(context.Background(), f, app, cat.Pass, &out); err != nil {
+		t.Fatal(err)
+	}
+	p := f.inapps["com.ab.kiran/pass_lifetime"]
+	if p.DefaultPrice.PriceMicros != "24990000" || p.Prices["CZ"].PriceMicros != "499000000" || p.Prices["CZ"].Currency != "CZK" {
+		t.Fatalf("%+v %+v", p.DefaultPrice, p.Prices)
+	}
+	if !strings.Contains(out.String(), "on 2027-02-01 run `passctl play intro end`") {
+		t.Fatal(out.String())
+	}
+
+	for range 2 { // the second run finds the full price and writes nothing
+		if err := EndIntro(context.Background(), f, app, cat.Pass, &out); err != nil {
+			t.Fatal(err)
+		}
+	}
+	p = f.inapps["com.ab.kiran/pass_lifetime"]
+	if p.DefaultPrice.PriceMicros != "49990000" || len(p.Prices) != 0 || p.Listings[Language].Title != LifetimeName || f.writes != 3 {
+		t.Fatalf("%+v, writes %d", p, f.writes)
 	}
 }

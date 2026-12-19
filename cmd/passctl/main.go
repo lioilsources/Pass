@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"time"
 
 	"github.com/lioilsources/Pass/internal/asc"
 	"github.com/lioilsources/Pass/internal/catalog"
@@ -33,6 +34,7 @@ const usage = `passctl — Ol1n Pass operator CLI
   passctl asc  iaps --app <slug>             App Store Connect: list existing IAPs and their US prices (read-only; --json: apps.json products shape)
   passctl play products plan  --app <slug>   Google Play: what apply would create (no network)
   passctl play products apply --app <slug>   Google Play: create missing one-time product + subscription
+  passctl play intro end      --app <slug>   Google Play: raise the Pass to the full price once the introductory price is over
   passctl rc   check                         RevenueCat: products ↔ entitlement all_apps ↔ offering pass
   passctl rc   products apply                RevenueCat: create missing products, attach to all_apps
 
@@ -97,6 +99,13 @@ func run(args []string) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 
+	// What the Pass sells for today: the introductory price drops out after its
+	// last day, so anything created later gets the full price.
+	var pass catalog.Pass
+	if cat != nil {
+		pass = cat.Pass.On(time.Now().Format(time.DateOnly))
+	}
+
 	switch strings.Join(verbs, " ") {
 	case "catalog check":
 		if err != nil {
@@ -133,7 +142,7 @@ func run(args []string) error {
 		return nil
 
 	case "asc products plan":
-		return forApps(cat, c, func(a catalog.App) error { return asc.Plan(a, cat.Pass, os.Stdout) })
+		return forApps(cat, c, func(a catalog.App) error { return asc.Plan(a, pass, os.Stdout) })
 	case "asc products apply":
 		cl, err := asc.NewFromEnv()
 		if err != nil {
@@ -141,7 +150,7 @@ func run(args []string) error {
 		}
 		return forApps(cat, c, func(a catalog.App) error {
 			fmt.Printf("== %s (%s)\n", a.Name, a.IOSBundleID)
-			return asc.Provision(ctx, asc.Live{C: cl}, a, cat.Pass, os.Stdout)
+			return asc.Provision(ctx, asc.Live{C: cl}, a, pass, os.Stdout)
 		})
 
 	case "asc iaps":
@@ -184,7 +193,7 @@ func run(args []string) error {
 		})
 
 	case "play products plan":
-		return forApps(cat, c, func(a catalog.App) error { return gplay.Plan(a, cat.Pass, os.Stdout) })
+		return forApps(cat, c, func(a catalog.App) error { return gplay.Plan(a, pass, os.Stdout) })
 	case "play products apply":
 		cl, err := gplay.NewFromEnv(ctx)
 		if err != nil {
@@ -192,8 +201,18 @@ func run(args []string) error {
 		}
 		return forApps(cat, c, func(a catalog.App) error {
 			fmt.Printf("== %s (%s)\n", a.Name, a.AndroidPackage)
-			return gplay.Provision(ctx, cl, a, cat.Pass, os.Stdout)
+			return gplay.Provision(ctx, cl, a, pass, os.Stdout)
 		})
+
+	case "play intro end":
+		if pass.Intro != nil {
+			return fmt.Errorf("the introductory price runs through %s; run this on %s or later", pass.Intro.Ends, pass.Intro.FullPriceFrom())
+		}
+		cl, err := gplay.NewFromEnv(ctx)
+		if err != nil {
+			return err
+		}
+		return forApps(cat, c, func(a catalog.App) error { return gplay.EndIntro(ctx, cl, a, cat.Pass, os.Stdout) })
 
 	case "rc check":
 		cl, err := rcadmin.NewFromEnv()

@@ -38,6 +38,7 @@ func TestPlanShowsTiers(t *testing.T) {
 func TestPlanWithoutTiersIsUnchanged(t *testing.T) {
 	cat, _ := catalogtest.Tiered()
 	cat.Pass.LifetimeTiers = nil
+	cat.Pass.Intro = nil
 	var out bytes.Buffer
 	if err := Plan(*cat.Find("kirian"), cat.Pass, &out); err != nil {
 		t.Fatal(err)
@@ -54,6 +55,7 @@ func TestPlanWithoutTiersIsUnchanged(t *testing.T) {
 
 // memAPI keeps IAPs in memory; the subscription half is the Planner's.
 type memAPI struct {
+	schedule []SchedulePrice
 	*Planner
 	iaps    map[string]Resource
 	priced  map[string]bool
@@ -84,7 +86,8 @@ func (m *memAPI) IAPPricePoint(_ context.Context, iapID, _ string, price float64
 	return "pp", nil
 }
 
-func (m *memAPI) CreateIAPPriceSchedule(_ context.Context, iapID, _, _ string) error {
+func (m *memAPI) CreateIAPPriceSchedule(_ context.Context, iapID, _ string, prices []SchedulePrice) error {
+	m.schedule = prices
 	m.priced[iapID] = true
 	return nil
 }

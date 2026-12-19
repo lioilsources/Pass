@@ -40,6 +40,7 @@ type Pass struct {
 	LifetimeUSD           float64 `json:"lifetime_usd"`
 	YearlyUSD             float64 `json:"yearly_usd"`
 	LifetimeTiers         []Tier  `json:"lifetime_tiers,omitempty"`
+	Intro                 *Intro  `json:"intro,omitempty"`
 	LandingURL            string  `json:"landing_url"`
 	CatalogURL            string  `json:"catalog_url"`
 	APIURL                string  `json:"api_url"`
@@ -198,6 +199,7 @@ func (c *Catalog) Validate() error {
 		add("pass.android_yearly_base_plan is empty")
 	}
 	c.Pass.validateTiers(add)
+	c.Pass.validateIntro(add)
 	if len(c.Apps) == 0 {
 		add("apps: empty")
 	}

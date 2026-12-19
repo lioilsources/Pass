@@ -6,6 +6,18 @@
     "name": "Ol1n Pass",
     "lifetime_usd": 49.99,
     "yearly_usd": 14.99,
+    "intro": {
+      "price_usd": 24.99,
+      "regional": [
+        {
+          "territory": "CZE",
+          "region": "CZ",
+          "currency": "CZK",
+          "amount": 499
+        }
+      ],
+      "ends": "2027-01-31"
+    },
     "landing_url": "https://olin.now/pass",
     "catalog_url": "https://olin.now/pass.json",
     "api_url": "https://pass.ol1n.com",

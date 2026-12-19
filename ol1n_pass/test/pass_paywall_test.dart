@@ -189,4 +189,33 @@ void main() {
     expect(find.text('Máš Ol1n Pass'), findsOneWidget);
     await s.dispose();
   });
+
+  group('introductory price', () {
+    setUp(() => _doc = _docWorth.replaceFirst('"yearly_usd":14.99,',
+        '"yearly_usd":14.99,"intro":{"price_usd":24.99,"ends":"2027-01-31"},'));
+
+    Future<void> pump(WidgetTester tester, DateTime now, {Locale locale = const Locale('cs')}) async {
+      final service = await _service(FakePassStore(prices: PassPrices.none));
+      await tester.pumpWidget(_app(
+          PassPaywall(service: service, now: () => now), locale: locale));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is announced with its end and the later price', (tester) async {
+      await pump(tester, DateTime(2027, 1, 31, 23, 59));
+      expect(find.text(r'Zaváděcí cena do 31. 1. 2027, potom $49.99.'), findsOneWidget);
+      expect(find.text(r'$24.99'), findsOneWidget);
+    });
+
+    testWidgets('in English', (tester) async {
+      await pump(tester, DateTime(2027), locale: const Locale('en'));
+      expect(find.text(r'Introductory price until January 31, 2027, then $49.99.'), findsOneWidget);
+    });
+
+    testWidgets('disappears the day after', (tester) async {
+      await pump(tester, DateTime(2027, 2));
+      expect(find.textContaining('Zaváděcí cena'), findsNothing);
+      expect(find.text(r'$49.99'), findsOneWidget);
+    });
+  });
 }

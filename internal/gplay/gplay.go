@@ -10,8 +10,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"os"
+	"slices"
 
 	"github.com/lioilsources/Pass/internal/catalog"
 	"google.golang.org/api/androidpublisher/v3"
@@ -47,6 +49,7 @@ func IsNotFound(err error) bool {
 type API interface {
 	GetInApp(ctx context.Context, pkg, sku string) (*androidpublisher.InAppProduct, error)
 	InsertInApp(ctx context.Context, pkg string, p *androidpublisher.InAppProduct) error
+	UpdateInApp(ctx context.Context, pkg string, p *androidpublisher.InAppProduct) error
 	GetSubscription(ctx context.Context, pkg, productID string) (*androidpublisher.Subscription, error)
 	CreateSubscription(ctx context.Context, pkg, productID string, s *androidpublisher.Subscription) error
 }
@@ -79,6 +82,40 @@ func LifetimeTierProduct(pkg, sku string, usd float64) *androidpublisher.InAppPr
 			Language: {Title: LifetimeName, Description: LifetimeDesc},
 		},
 	}
+}
+
+// introProduct is the tier 0 product at its introductory price. Play has no
+// dated price for a one-time product outside of offers, and an offer would show
+// the full price struck through, so EndIntro raises the price afterwards.
+func introProduct(pkg, sku string, in *catalog.Intro) *androidpublisher.InAppProduct {
+	p := LifetimeTierProduct(pkg, sku, in.PriceUSD)
+	p.Prices = map[string]androidpublisher.Price{}
+	for _, r := range in.Regional {
+		p.Prices[r.Region] = androidpublisher.Price{Currency: r.Currency, PriceMicros: Micros(r.Amount)}
+	}
+	return p
+}
+
+// EndIntro puts the lifetime product of one app on the full price, converted
+// anew for every country. It does nothing when the full price is already set.
+func EndIntro(ctx context.Context, api API, app catalog.App, pass catalog.Pass, w io.Writer) error {
+	pkg, sku := app.AndroidPackage, catalog.AndroidLifetimeSKU
+	cur, err := api.GetInApp(ctx, pkg, sku)
+	if err != nil {
+		return fmt.Errorf("get %s: %w", sku, err)
+	}
+	full := LifetimeProduct(pkg, pass)
+	if cur.DefaultPrice != nil && cur.DefaultPrice.PriceMicros == full.DefaultPrice.PriceMicros {
+		fmt.Fprintf(w, "%s in %s already costs %.2f USD\n", sku, pkg, pass.LifetimeUSD)
+		return nil
+	}
+	full.Listings = cur.Listings
+	full.Status = cur.Status
+	if err := api.UpdateInApp(ctx, pkg, full); err != nil {
+		return fmt.Errorf("update %s: %w", sku, err)
+	}
+	fmt.Fprintf(w, "%s in %s raised to %.2f USD, other currencies converted anew\n", sku, pkg, pass.LifetimeUSD)
+	return nil
 }
 
 // YearlySubscription builds the subscription with its single base plan.
@@ -121,10 +158,17 @@ func Provision(ctx context.Context, api API, app catalog.App, pass catalog.Pass,
 	for k, tier := range pass.Tiers() {
 		sku := catalog.TierProductIDsFor(app.Slug, k).Android
 		if _, err := api.GetInApp(ctx, pkg, sku); IsNotFound(err) {
-			if err := api.InsertInApp(ctx, pkg, LifetimeTierProduct(pkg, sku, tier.PriceUSD)); err != nil {
+			product, usd := LifetimeTierProduct(pkg, sku, tier.PriceUSD), tier.PriceUSD
+			if pass.Intro != nil {
+				product, usd = introProduct(pkg, sku, pass.Intro), pass.Intro.PriceUSD
+			}
+			if err := api.InsertInApp(ctx, pkg, product); err != nil {
 				return fmt.Errorf("insert %s: %w", sku, err)
 			}
-			say("created one-time product %s (tier %d) in %s (%.2f USD, auto-converted to other currencies)", sku, k, pkg, tier.PriceUSD)
+			if pass.Intro != nil {
+				say("introductory price through %s; on %s run `passctl play intro end` to raise it to %.2f USD", pass.Intro.Ends, pass.Intro.FullPriceFrom(), tier.PriceUSD)
+			}
+			say("created one-time product %s (tier %d) in %s (%.2f USD, auto-converted to other currencies)", sku, k, pkg, usd)
 		} else if err != nil {
 			return fmt.Errorf("get %s: %w", sku, err)
 		} else {
@@ -175,6 +219,13 @@ func (l *Live) InsertInApp(ctx context.Context, pkg string, p *androidpublisher.
 	return err
 }
 
+// UpdateInApp replaces the product; prices it does not list are converted from
+// the default price.
+func (l *Live) UpdateInApp(ctx context.Context, pkg string, p *androidpublisher.InAppProduct) error {
+	_, err := l.S.Inappproducts.Update(pkg, p.Sku, p).AutoConvertMissingPrices(true).Context(ctx).Do()
+	return err
+}
+
 func (l *Live) GetSubscription(ctx context.Context, pkg, productID string) (*androidpublisher.Subscription, error) {
 	return l.S.Monetization.Subscriptions.Get(pkg, productID).Context(ctx).Do()
 }
@@ -197,8 +248,17 @@ func (p *Planner) GetInApp(_ context.Context, pkg, sku string) (*androidpublishe
 }
 
 func (p *Planner) InsertInApp(_ context.Context, pkg string, ip *androidpublisher.InAppProduct) error {
-	p.Steps = append(p.Steps, fmt.Sprintf("inappproducts.insert %s/%s {%s, %s, %s %s micros, listing %q}",
-		pkg, ip.Sku, ip.PurchaseType, ip.Status, ip.DefaultPrice.Currency, ip.DefaultPrice.PriceMicros, ip.Listings[Language].Title))
+	regional := ""
+	for _, r := range slices.Sorted(maps.Keys(ip.Prices)) {
+		regional += fmt.Sprintf(", %s %s %s micros", r, ip.Prices[r].Currency, ip.Prices[r].PriceMicros)
+	}
+	p.Steps = append(p.Steps, fmt.Sprintf("inappproducts.insert %s/%s {%s, %s, %s %s micros%s, listing %q}",
+		pkg, ip.Sku, ip.PurchaseType, ip.Status, ip.DefaultPrice.Currency, ip.DefaultPrice.PriceMicros, regional, ip.Listings[Language].Title))
+	return nil
+}
+
+func (p *Planner) UpdateInApp(_ context.Context, pkg string, ip *androidpublisher.InAppProduct) error {
+	p.Steps = append(p.Steps, fmt.Sprintf("inappproducts.update %s/%s {%s %s micros}", pkg, ip.Sku, ip.DefaultPrice.Currency, ip.DefaultPrice.PriceMicros))
 	return nil
 }
 

@@ -11,6 +11,7 @@ func Tiered() (*catalog.Catalog, error) {
 	if err != nil {
 		return nil, err
 	}
+	c.Pass.Intro = nil // excludes tiers
 	c.Pass.LifetimeTiers = []catalog.Tier{
 		{MinCreditUSD: 0, PriceUSD: 49.99},
 		{MinCreditUSD: 10, PriceUSD: 39.99},
