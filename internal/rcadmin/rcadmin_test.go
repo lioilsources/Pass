@@ -10,10 +10,11 @@ import (
 	"testing"
 
 	"github.com/lioilsources/Pass/internal/catalog"
+	"github.com/lioilsources/Pass/internal/catalogtest"
 )
 
 func TestExpectedProducts(t *testing.T) {
-	cat, _ := catalog.Default()
+	cat, _ := catalogtest.Tiered()
 	exp := ExpectedProducts(cat)
 	// 4 base products + an App Store and a Play product per tier above 0.
 	if len(exp) != (4+2*3)*len(cat.Apps) {
@@ -22,7 +23,7 @@ func TestExpectedProducts(t *testing.T) {
 	if exp[3].StoreIdentifier != "pass_yearly:yearly" || exp[3].Store != "play_store" {
 		t.Fatalf("%+v", exp[3])
 	}
-	if e := exp[8]; e.StoreIdentifier != "com.ol1n.pass.lifetime.kirian.s3" || e.Type != "one_time" || e.Package != "lifetime_s3" {
+	if e := exp[8]; e.StoreIdentifier != "com.ol1n.pass.lifetime."+cat.Apps[0].Slug+".s3" || e.Type != "one_time" || e.Package != "lifetime_s3" {
 		t.Fatalf("%+v", e)
 	}
 	if e := exp[9]; e.StoreIdentifier != "pass_lifetime_s3" || e.Store != "play_store" || e.Package != "lifetime_s3" {
@@ -37,8 +38,8 @@ func TestExpectedProducts(t *testing.T) {
 }
 
 func TestCheckAndApply(t *testing.T) {
-	cat, _ := catalog.Default()
-	cat.Apps = cat.Apps[:1] // kirian only
+	cat, _ := catalogtest.Tiered()
+	cat.Apps = []catalog.App{*cat.Find("kirian")} // kirian only, wherever it sits in the catalog
 	products := []Product{
 		{ID: "p1", StoreIdentifier: "com.ol1n.pass.lifetime.kirian", Type: "one_time", AppID: "ios1"},
 	}

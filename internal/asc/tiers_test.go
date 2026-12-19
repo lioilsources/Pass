@@ -7,10 +7,11 @@ import (
 	"testing"
 
 	"github.com/lioilsources/Pass/internal/catalog"
+	"github.com/lioilsources/Pass/internal/catalogtest"
 )
 
 func TestPlanShowsTiers(t *testing.T) {
-	cat, _ := catalog.Default()
+	cat, _ := catalogtest.Tiered()
 	var out bytes.Buffer
 	if err := Plan(*cat.Find("kirian"), cat.Pass, &out); err != nil {
 		t.Fatal(err)
@@ -35,7 +36,7 @@ func TestPlanShowsTiers(t *testing.T) {
 
 // Without lifetime_tiers the plan is exactly what it was before tiers.
 func TestPlanWithoutTiersIsUnchanged(t *testing.T) {
-	cat, _ := catalog.Default()
+	cat, _ := catalogtest.Tiered()
 	cat.Pass.LifetimeTiers = nil
 	var out bytes.Buffer
 	if err := Plan(*cat.Find("kirian"), cat.Pass, &out); err != nil {
@@ -89,7 +90,7 @@ func (m *memAPI) CreateIAPPriceSchedule(_ context.Context, iapID, _, _ string) e
 }
 
 func TestProvisionTiers(t *testing.T) {
-	cat, _ := catalog.Default()
+	cat, _ := catalogtest.Tiered()
 	app := *cat.Find("kirian")
 	// Tier 0 exists already with its price: it must be left alone.
 	m := &memAPI{

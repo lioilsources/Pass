@@ -81,11 +81,11 @@ func TestDefaultCatalogProducts(t *testing.T) {
 	if single != 21 || bundle != 5 {
 		t.Fatalf("kirian: %d single, %d all_bundle", single, bundle)
 	}
-	if len(c.Pass.Tiers()) != 4 {
-		t.Fatalf("tiers: %+v", c.Pass.Tiers())
+	// The Pass launches at one price; tiers stay off in the shipped catalog.
+	if len(c.Pass.LifetimeTiers) != 0 {
+		t.Fatalf("tiers: %+v", c.Pass.LifetimeTiers)
 	}
-	_, tier := c.Pass.TierForCredit(2100)
-	if Cents(tier.PriceUSD) != 2999 {
+	if _, tier := testPass().TierForCredit(2100); Cents(tier.PriceUSD) != 2999 {
 		t.Fatalf("21 USD credit → %v", tier.PriceUSD)
 	}
 }

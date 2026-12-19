@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/lioilsources/Pass/internal/catalog"
+	"github.com/lioilsources/Pass/internal/catalogtest"
 	"google.golang.org/api/androidpublisher/v3"
 )
 
@@ -21,7 +22,7 @@ func TestMoneyAndMicros(t *testing.T) {
 }
 
 func TestPlanDeterministic(t *testing.T) {
-	cat, _ := catalog.Default()
+	cat, _ := catalogtest.Tiered()
 	app := *cat.Find("kirian")
 	var a, b bytes.Buffer
 	if err := Plan(app, cat.Pass, &a); err != nil {
@@ -74,7 +75,7 @@ func (f *fake) CreateSubscription(_ context.Context, pkg, id string, s *androidp
 }
 
 func TestProvisionIdempotent(t *testing.T) {
-	cat, _ := catalog.Default()
+	cat, _ := catalogtest.Tiered()
 	app := *cat.Find("lexify")
 	f := &fake{inapps: map[string]*androidpublisher.InAppProduct{}, subs: map[string]*androidpublisher.Subscription{}}
 	var out bytes.Buffer
@@ -97,14 +98,14 @@ func TestProvisionIdempotent(t *testing.T) {
 	if f.writes != 5 {
 		t.Fatalf("second run wrote: %d", f.writes)
 	}
-	if !strings.Contains(out.String(), "subscription pass_yearly exists in com.ol1n.duolingoCards") {
+	if !strings.Contains(out.String(), "subscription pass_yearly exists in com.ab.duolingoCards") {
 		t.Fatal(out.String())
 	}
 }
 
 // Without lifetime_tiers only today's two products exist.
 func TestProvisionWithoutTiers(t *testing.T) {
-	cat, _ := catalog.Default()
+	cat, _ := catalogtest.Tiered()
 	cat.Pass.LifetimeTiers = nil
 	f := &fake{inapps: map[string]*androidpublisher.InAppProduct{}, subs: map[string]*androidpublisher.Subscription{}}
 	var out bytes.Buffer
@@ -118,7 +119,7 @@ func TestProvisionWithoutTiers(t *testing.T) {
 
 // An existing tier 0 product keeps whatever price it has; only tiers are added.
 func TestProvisionKeepsExistingPrice(t *testing.T) {
-	cat, _ := catalog.Default()
+	cat, _ := catalogtest.Tiered()
 	existing := LifetimeTierProduct("com.ab.kiran", "pass_lifetime", 44.99)
 	f := &fake{inapps: map[string]*androidpublisher.InAppProduct{"com.ab.kiran/pass_lifetime": existing}, subs: map[string]*androidpublisher.Subscription{}}
 	var out bytes.Buffer

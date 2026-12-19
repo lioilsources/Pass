@@ -17,6 +17,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/lioilsources/Pass/internal/catalog"
+	"github.com/lioilsources/Pass/internal/catalogtest"
 )
 
 func testKeyPEM(t *testing.T) ([]byte, *ecdsa.PrivateKey) {
@@ -63,7 +64,7 @@ func TestTokenClaims(t *testing.T) {
 }
 
 func TestPlanDeterministic(t *testing.T) {
-	cat, _ := catalog.Default()
+	cat, _ := catalogtest.Tiered()
 	app := *cat.Find("kirian")
 	var a, b bytes.Buffer
 	if err := Plan(app, cat.Pass, &a); err != nil {

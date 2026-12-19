@@ -114,6 +114,7 @@ func TestTierProductIDs(t *testing.T) {
 		}
 	}
 	c, _ := Default()
+	c.Pass.LifetimeTiers = testPass().LifetimeTiers
 	for id, want := range map[string]string{
 		"com.ol1n.pass.lifetime.kirian.s3": "kirian",
 		"com.ol1n.pass.lifetime.lexify":    "lexify",
