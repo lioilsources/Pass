@@ -22,7 +22,7 @@ dependencies:
   ol1n_pass:
     git:
       url: https://github.com/lioilsources/Pass.git
-      ref: v0.2.0          # tag, ne větev — stejně jako cute_kid_fonts
+      ref: v0.2.1          # tag, ne větev — stejně jako cute_kid_fonts
       path: ol1n_pass
 ```
 

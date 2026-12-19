@@ -2,7 +2,7 @@ name: ol1n_pass
 description: >-
   Ol1n Pass: one purchase that unlocks every Ol1n app. Shared entitlement
   (RevenueCat), cross-app identity without login, paywall widgets.
-version: 0.2.0
+version: 0.2.1
 homepage: https://github.com/lioilsources/Pass
 repository: https://github.com/lioilsources/Pass
 
