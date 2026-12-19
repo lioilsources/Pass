@@ -117,3 +117,7 @@ strong { color: var(--text-strong); font-weight: 600; }
   .pass-hero { padding-top: 40px; }
   .pass-value .num { font-size: 28px; }
 }
+
+/* ---- Christmas sale line in the hero (remove with the sale) ---- */
+.pass-sale { display: inline-block; margin: 24px 0 0; padding: 12px 18px; border-radius: var(--radius); background: #d62839; color: #fff; font-size: 19px; }
+.pass-sale b { display: block; color: #fff; font-size: 26px; line-height: 1.2; }
