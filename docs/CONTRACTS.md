@@ -43,6 +43,8 @@ jako fallback.
   "pass": {
     "name": "Ol1n Pass",
     "lifetime_usd": 49.99, "yearly_usd": 14.99,
+    "lifetime_tiers": [                // volitelné; chybí = jen stupeň 0 za lifetime_usd (jako dřív)
+      {"min_credit_usd": 0, "price_usd": 49.99}, {"min_credit_usd": 10, "price_usd": 39.99}, …],
     "landing_url": "https://olin.now/pass",
     "catalog_url": "https://olin.now/pass.json",
     "api_url": "https://pass.ol1n.com",
@@ -59,6 +61,12 @@ jako fallback.
     "playstore_url": "https://play.google.com/store/apps/details?id=…" | null,
     "unlock_value_usd": 13.86 | null, // součet schválených non-consumable IAP v USD z `passctl asc iaps`; null = žádné nebo neznámé
     "unlocks": ["14 ship skins"],
+    "products": [{                    // volitelné; nespotřební produkty appky (ne Pass)
+      "ios": "com.ol1n.kiran.skin_rtype", "android": "com.ol1n.kiran.skin_rtype",
+      "price_usd": 0.99, "kind": "single" | "all_bundle",
+      "approved": true,               // volitelné; schválený v App Store, chybí = nevíme
+      "verified": false               // volitelné; false = Play ID převzaté z kódu appky, neověřené
+    }],
     "kids": false,                    // Kids Category / Designed for Families → bez loginu bez brány
     "pass_since": "2.6.0" | null,     // verze appky s ol1n_pass; null = Pass tam ještě není
     "notes": "…"                      // jen pro lidi
@@ -71,6 +79,12 @@ ne jako odemčená. Dvě součtová čísla, všude stejně (Dart, Go, web JS):
 - `total_unlock_value_usd` = součet `unlock_value_usd` jen přes appky s `pass_since != null` — „Hodnota
   všech balíčků dnes“ v paywallu i na landingu (nikdy nepočítat appku, kde Pass ještě nefunguje — Apple 2.3);
 - `total_listed_value_usd` = součet přes všechny appky s hodnotou — kolik to bude po rolloutu (`passctl catalog value`).
+
+Stupně a produkty (`Prompts/01-COMPLETE_THE_SET_PLAN.md` §5): stupeň 0 má práh 0 a cenu `lifetime_usd`,
+prahy rostou, ceny klesají a sleva nikdy nepřesáhne práh. Nabízí se nejvyšší stupeň, jehož práh kredit
+splňuje; peníze se počítají v centech. Když má appka `products`, `unlock_value_usd` se rovná součtu
+`single` se `approved: true` (`all_bundle` se nepočítá); dokud u některého `single` schválení chybí,
+musí ležet mezi součtem schválených a součtem všech neodmítnutých. Hlídá to `passctl catalog check`.
 
 ## 4. `pass-api` (Go, JODA, `https://pass.ol1n.com`)
 
@@ -101,6 +115,7 @@ RC webhook typy, které se hlásí: `INITIAL_PURCHASE`, `NON_RENEWING_PURCHASE`,
 passctl catalog check                       # schéma, unikátní slugy, součet hodnoty
 passctl catalog value                       # vytiskne total_unlock_value_usd
 passctl asc iaps --app <slug>|--all         # jen čtení: existující IAP, stav, cena v USD a hodnota unlocků
+passctl asc iaps --app <slug> --json        # totéž ve tvaru apps.json `products`
 passctl asc products plan  --app <slug>     # co by se vytvořilo (dry-run), bez sítě
 passctl asc products apply --app <slug>     # ASC API: IAP lifetime + yearly (group, localization, price), idempotentní
 passctl play products plan|apply --app <slug>

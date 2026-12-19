@@ -27,6 +27,10 @@ func Plan(app catalog.App, pass catalog.Pass, w io.Writer) error {
 		return err
 	}
 	fmt.Fprintf(w, "App Store Connect plan for %s (%s):\n", app.Name, app.IOSBundleID)
+	for k, t := range pass.Tiers() {
+		fmt.Fprintf(w, "    lifetime tier %d: %-40s %6.2f USD  min credit %6.2f USD\n",
+			k, catalog.TierProductIDsFor(app.Slug, k).IOS, t.PriceUSD, t.MinCreditUSD)
+	}
 	for i, s := range p.Steps {
 		fmt.Fprintf(w, "%2d. %s\n", i+1, s)
 	}

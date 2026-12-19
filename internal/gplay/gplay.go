@@ -61,15 +61,20 @@ func Money(amount float64, currency string) *androidpublisher.Money {
 	return &androidpublisher.Money{CurrencyCode: currency, Units: int64(units), Nanos: nanos}
 }
 
-// LifetimeProduct builds the one-time product.
+// LifetimeProduct builds the tier 0 one-time product.
 func LifetimeProduct(pkg string, pass catalog.Pass) *androidpublisher.InAppProduct {
+	return LifetimeTierProduct(pkg, catalog.AndroidLifetimeSKU, pass.LifetimeUSD)
+}
+
+// LifetimeTierProduct builds the one-time product of one lifetime tier.
+func LifetimeTierProduct(pkg, sku string, usd float64) *androidpublisher.InAppProduct {
 	return &androidpublisher.InAppProduct{
 		PackageName:     pkg,
-		Sku:             catalog.AndroidLifetimeSKU,
+		Sku:             sku,
 		PurchaseType:    "managedUser",
 		Status:          "active",
 		DefaultLanguage: Language,
-		DefaultPrice:    &androidpublisher.Price{Currency: "USD", PriceMicros: Micros(pass.LifetimeUSD)},
+		DefaultPrice:    &androidpublisher.Price{Currency: "USD", PriceMicros: Micros(usd)},
 		Listings: map[string]androidpublisher.InAppProductListing{
 			Language: {Title: LifetimeName, Description: LifetimeDesc},
 		},
@@ -111,15 +116,20 @@ func Provision(ctx context.Context, api API, app catalog.App, pass catalog.Pass,
 	pkg := app.AndroidPackage
 	say := func(format string, args ...any) { fmt.Fprintf(w, format+"\n", args...) }
 
-	if _, err := api.GetInApp(ctx, pkg, catalog.AndroidLifetimeSKU); IsNotFound(err) {
-		if err := api.InsertInApp(ctx, pkg, LifetimeProduct(pkg, pass)); err != nil {
-			return fmt.Errorf("insert %s: %w", catalog.AndroidLifetimeSKU, err)
+	// Tier 0 is pass_lifetime; tiers k ≥ 1 are pass_lifetime_s<k>. An existing
+	// product is never touched, so its price stays whatever it is.
+	for k, tier := range pass.Tiers() {
+		sku := catalog.TierProductIDsFor(app.Slug, k).Android
+		if _, err := api.GetInApp(ctx, pkg, sku); IsNotFound(err) {
+			if err := api.InsertInApp(ctx, pkg, LifetimeTierProduct(pkg, sku, tier.PriceUSD)); err != nil {
+				return fmt.Errorf("insert %s: %w", sku, err)
+			}
+			say("created one-time product %s (tier %d) in %s (%.2f USD, auto-converted to other currencies)", sku, k, pkg, tier.PriceUSD)
+		} else if err != nil {
+			return fmt.Errorf("get %s: %w", sku, err)
+		} else {
+			say("one-time product %s (tier %d) exists in %s", sku, k, pkg)
 		}
-		say("created one-time product %s in %s (%.2f USD, auto-converted to other currencies)", catalog.AndroidLifetimeSKU, pkg, pass.LifetimeUSD)
-	} else if err != nil {
-		return fmt.Errorf("get %s: %w", catalog.AndroidLifetimeSKU, err)
-	} else {
-		say("one-time product %s exists in %s", catalog.AndroidLifetimeSKU, pkg)
 	}
 
 	if _, err := api.GetSubscription(ctx, pkg, catalog.AndroidYearlySKU); IsNotFound(err) {

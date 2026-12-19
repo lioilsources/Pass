@@ -39,6 +39,7 @@ type Pass struct {
 	Name                  string  `json:"name"`
 	LifetimeUSD           float64 `json:"lifetime_usd"`
 	YearlyUSD             float64 `json:"yearly_usd"`
+	LifetimeTiers         []Tier  `json:"lifetime_tiers,omitempty"`
 	LandingURL            string  `json:"landing_url"`
 	CatalogURL            string  `json:"catalog_url"`
 	APIURL                string  `json:"api_url"`
@@ -48,18 +49,19 @@ type Pass struct {
 
 // App is one participating app.
 type App struct {
-	Slug           string   `json:"slug"`
-	Name           string   `json:"name"`
-	IOSBundleID    string   `json:"ios_bundle_id"`
-	AndroidPackage string   `json:"android_package"`
-	AppStoreID     *string  `json:"appstore_id"`
-	AppStoreURL    *string  `json:"appstore_url"`
-	PlayStoreURL   *string  `json:"playstore_url"`
-	UnlockValueUSD *float64 `json:"unlock_value_usd"`
-	Unlocks        []string `json:"unlocks"`
-	Kids           bool     `json:"kids"`
-	PassSince      *string  `json:"pass_since"`
-	Notes          string   `json:"notes,omitempty"`
+	Slug           string    `json:"slug"`
+	Name           string    `json:"name"`
+	IOSBundleID    string    `json:"ios_bundle_id"`
+	AndroidPackage string    `json:"android_package"`
+	AppStoreID     *string   `json:"appstore_id"`
+	AppStoreURL    *string   `json:"appstore_url"`
+	PlayStoreURL   *string   `json:"playstore_url"`
+	UnlockValueUSD *float64  `json:"unlock_value_usd"`
+	Unlocks        []string  `json:"unlocks"`
+	Products       []Product `json:"products,omitempty"`
+	Kids           bool      `json:"kids"`
+	PassSince      *string   `json:"pass_since"`
+	Notes          string    `json:"notes,omitempty"`
 }
 
 // ProductIDs are the store identifiers for one app (CONTRACTS §2).
@@ -109,10 +111,17 @@ func (c *Catalog) Find(slug string) *App {
 // SlugForProduct maps an iOS product ID back to its slug. Android SKUs are
 // shared, so they cannot be mapped without the package; see SlugForPackage.
 func (c *Catalog) SlugForProduct(productID string) (string, bool) {
-	for _, kind := range []string{"lifetime.", "yearly."} {
-		if rest, ok := strings.CutPrefix(productID, iosProductPrefix+kind); ok && c.Find(rest) != nil {
+	if rest, ok := strings.CutPrefix(productID, iosProductPrefix+"lifetime."); ok {
+		// Lifetime tiers k ≥ 1 carry a `.s<k>` suffix.
+		if slug, k := TierOfIOSProduct(rest); k > 0 && k < len(c.Pass.Tiers()) && c.Find(slug) != nil {
+			return slug, true
+		}
+		if c.Find(rest) != nil {
 			return rest, true
 		}
+	}
+	if rest, ok := strings.CutPrefix(productID, iosProductPrefix+"yearly."); ok && c.Find(rest) != nil {
+		return rest, true
 	}
 	return "", false
 }
@@ -188,6 +197,7 @@ func (c *Catalog) Validate() error {
 	if c.Pass.AndroidYearlyBasePlan == "" {
 		add("pass.android_yearly_base_plan is empty")
 	}
+	c.Pass.validateTiers(add)
 	if len(c.Apps) == 0 {
 		add("apps: empty")
 	}
@@ -223,6 +233,7 @@ func (c *Catalog) Validate() error {
 		if a.UnlockValueUSD != nil && *a.UnlockValueUSD < 0 {
 			add("%s: unlock_value_usd is negative", where)
 		}
+		a.validateProducts(where, add)
 	}
 	return errors.Join(errs...)
 }
