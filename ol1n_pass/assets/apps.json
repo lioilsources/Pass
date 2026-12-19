@@ -19,19 +19,19 @@
           "territory": "GBR",
           "region": "GB",
           "currency": "GBP",
-          "amount": 15.49
+          "amount": 14.90
         },
         {
           "territory": "DEU",
           "region": "DE",
           "currency": "EUR",
-          "amount": 18.49
+          "amount": 19.99
         },
         {
           "territory": "ESP",
           "region": "ES",
           "currency": "EUR",
-          "amount": 18.49
+          "amount": 19.99
         },
         {
           "territory": "VNM",
@@ -49,13 +49,13 @@
           "territory": "BRA",
           "region": "BR",
           "currency": "BRL",
-          "amount": 113.49
+          "amount": 99.99
         },
         {
           "territory": "JPN",
           "region": "JP",
           "currency": "JPY",
-          "amount": 3249
+          "amount": 2999
         }
       ],
       "ends": "2027-01-31"
