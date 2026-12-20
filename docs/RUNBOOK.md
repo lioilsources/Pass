@@ -128,8 +128,7 @@ APK/AAB s Billing permission, jinak Play Console produkt odmítne aktivovat — 
 s `ol1n_pass` → internal track → `passctl play products apply`.
 
 ### 3.3 Ruční
-- **Family Library** u `pass_lifetime`: Play Console → produkt → Family Library (rozhodnutí z plánu
-  §6; jednou zapnuté se nedá vypnout).
+- **Family Library** pro Pass neexistuje: Google Play v rodině nesdílí nákupy v aplikacích, jen placené appky.
 - Subscriptions: zkontroluj v Console, že base plan je **active** (API ho vytvoří jako draft).
 
 ---
