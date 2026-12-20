@@ -14,6 +14,7 @@ import (
 	"math"
 	"os"
 	"slices"
+	"strings"
 
 	"github.com/lioilsources/Pass/internal/catalog"
 	"google.golang.org/api/androidpublisher/v3"
@@ -191,6 +192,52 @@ func EndIntro(ctx context.Context, api API, app catalog.App, pass catalog.Pass, 
 		return fmt.Errorf("update %s: %w", sku, err)
 	}
 	fmt.Fprintf(w, "%s in %s raised to %.2f USD, other currencies converted anew\n", sku, pkg, pass.LifetimeUSD)
+	return nil
+}
+
+// SyncIntro puts the countries with an introductory price of their own on the
+// catalog's amounts. Every other price stays as it is, and nothing is written
+// when they all match.
+func SyncIntro(ctx context.Context, api API, app catalog.App, intro catalog.Intro, w io.Writer) error {
+	pkg, sku := app.AndroidPackage, catalog.AndroidLifetimeSKU
+	cur, err := api.GetOneTime(ctx, pkg, sku)
+	if err != nil {
+		return fmt.Errorf("get %s: %w", sku, err)
+	}
+	opt, err := buyOption(cur)
+	if err != nil {
+		return err
+	}
+	// A product on the full price must not fall back to the introductory one.
+	if !sameMoney(priceIn(opt, "US"), Money(intro.PriceUSD, "USD")) {
+		return fmt.Errorf("%s in %s does not cost %.2f USD in the US; not touching it", sku, pkg, intro.PriceUSD)
+	}
+	configs := map[string]*regionConfig{}
+	for _, c := range opt.RegionalPricingAndAvailabilityConfigs {
+		configs[c.RegionCode] = c
+	}
+	var changes []string
+	for _, r := range intro.Regional {
+		c, want := configs[r.Region], Money(r.Amount, r.Currency)
+		if c == nil || c.Price == nil || c.Price.CurrencyCode != r.Currency {
+			return fmt.Errorf("%s in %s has no %s price in %s", sku, pkg, r.Currency, r.Region)
+		}
+		if !sameMoney(c.Price, want) {
+			changes = append(changes, fmt.Sprintf("%s %s → %s", r.Region, moneyText(c.Price), moneyText(want)))
+			c.Price = want
+		}
+	}
+	if len(changes) == 0 {
+		fmt.Fprintf(w, "%s in %s: regional prices match the catalog\n", sku, pkg)
+		return nil
+	}
+	if cur.RegionsVersion == nil {
+		return fmt.Errorf("%s in %s has no regions version", sku, pkg)
+	}
+	if err := api.PutOneTime(ctx, pkg, cur, "purchaseOptions"); err != nil {
+		return fmt.Errorf("update %s: %w", sku, err)
+	}
+	fmt.Fprintf(w, "%s in %s: %s\n", sku, pkg, strings.Join(changes, ", "))
 	return nil
 }
 

@@ -297,3 +297,37 @@ func TestLiveRequests(t *testing.T) {
 		t.Fatalf("%+v", body.PurchaseOptions[0])
 	}
 }
+
+// Only the countries listed in the catalog move, and only when they differ.
+func TestSyncIntro(t *testing.T) {
+	cat, _ := catalog.Default()
+	cat.Pass.YearlyUSD = 0
+	cat.Pass.Intro = &catalog.Intro{PriceUSD: 19.99, Ends: "2027-01-31",
+		Regional: []catalog.RegionalPrice{{Territory: "CZE", Region: "CZ", Currency: "CZK", Amount: 499}}}
+	app := *cat.Find("kirian")
+	f := &fake{inapps: map[string]*androidpublisher.OneTimeProduct{}}
+	var out bytes.Buffer
+	if err := Provision(context.Background(), f, app, cat.Pass, &out); err != nil {
+		t.Fatal(err)
+	}
+	cat.Pass.Intro.Regional[0].Amount = 490
+	for range 2 { // the second run finds nothing to change
+		if err := SyncIntro(context.Background(), f, app, *cat.Pass.Intro, &out); err != nil {
+			t.Fatal(err)
+		}
+	}
+	p := f.inapps["com.ab.kiran/pass_lifetime"]
+	if price(t, p, "CZ") != "490.00 CZK" || price(t, p, "SK") != "19.99 EUR" || price(t, p, "US") != "19.99 USD" || f.writes != 2 {
+		t.Fatalf("CZ %s, SK %s, writes %d", price(t, p, "CZ"), price(t, p, "SK"), f.writes)
+	}
+	if !strings.Contains(out.String(), "CZ 499.00 CZK → 490.00 CZK") {
+		t.Fatal(out.String())
+	}
+
+	if err := EndIntro(context.Background(), f, app, cat.Pass, &out); err != nil {
+		t.Fatal(err)
+	}
+	if err := SyncIntro(context.Background(), f, app, *cat.Pass.Intro, &out); err == nil || f.writes != 3 {
+		t.Fatalf("full price lowered: %v, writes %d", err, f.writes)
+	}
+}

@@ -34,6 +34,7 @@ const usage = `passctl — Ol1n Pass operator CLI
   passctl asc  iaps --app <slug>             App Store Connect: list existing IAPs and their US prices (read-only; --json: apps.json products shape)
   passctl play products plan  --app <slug>   Google Play: what apply would create (no network)
   passctl play products apply --app <slug>   Google Play: create the missing one-time product
+  passctl play intro sync     --app <slug>   Google Play: put the regional introductory prices on the catalog amounts
   passctl play intro end      --app <slug>   Google Play: raise the Pass to the full price once the introductory price is over
   passctl rc   check                         RevenueCat: products ↔ entitlement all_apps ↔ offering pass
   passctl rc   products apply                RevenueCat: create missing products, attach to all_apps
@@ -210,6 +211,16 @@ func run(args []string) error {
 			fmt.Printf("== %s (%s)\n", a.Name, a.AndroidPackage)
 			return gplay.Provision(ctx, cl, a, pass, os.Stdout)
 		})
+
+	case "play intro sync":
+		if pass.Intro == nil {
+			return fmt.Errorf("there is no introductory price any more")
+		}
+		cl, err := gplay.NewFromEnv(ctx)
+		if err != nil {
+			return err
+		}
+		return forApps(cat, c, func(a catalog.App) error { return gplay.SyncIntro(ctx, cl, a, *pass.Intro, os.Stdout) })
 
 	case "play intro end":
 		if pass.Intro != nil {
