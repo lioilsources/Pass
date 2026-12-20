@@ -3,7 +3,8 @@
 #   scripts/store-products.sh <slug>          print the plan (no network)
 #   scripts/store-products.sh <slug> apply    create what is missing
 #   scripts/store-products.sh <slug> sync     create what is missing and put the
-#                                             regional Play prices on the catalog
+#                                             introductory prices in both stores on
+#                                             the catalog amounts
 # Keys come from the Distribution checkout next to this repo (DIST_ROOT to
 # override); their values are never printed.
 set -eu
@@ -31,6 +32,7 @@ fi
 status=0
 echo "== App Store"
 bin/passctl asc products "$mode" --app "$slug" || status=1
+if [ -n "$sync" ]; then bin/passctl asc intro sync --app "$slug" || status=1; fi
 echo "== Google Play"
 bin/passctl play products "$mode" --app "$slug" || status=1
 if [ -n "$sync" ]; then bin/passctl play intro sync --app "$slug" || status=1; fi

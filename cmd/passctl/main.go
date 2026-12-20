@@ -1,7 +1,7 @@
 // passctl is the operator CLI for Ol1n Pass (docs/CONTRACTS.md §5): it checks
 // the catalog and creates the store and RevenueCat products that the catalog
 // implies. It runs on the Mac with the keys from the environment; nothing here
-// ever deletes or re-prices an existing product.
+// ever deletes a product, and only the intro commands re-price one.
 //
 //	passctl catalog check|value [--catalog path] [--json]
 //	passctl asc products plan|apply --app <slug> [--catalog path]
@@ -32,6 +32,7 @@ const usage = `passctl — Ol1n Pass operator CLI
   passctl asc  products plan  --app <slug>   App Store Connect: what apply would create (no network)
   passctl asc  products apply --app <slug>   App Store Connect: create the missing IAP
   passctl asc  iaps --app <slug>             App Store Connect: list existing IAPs and their US prices (read-only; --json: apps.json products shape)
+  passctl asc  intro sync     --app <slug>   App Store Connect: replace the price schedule with the catalog's introductory prices
   passctl play products plan  --app <slug>   Google Play: what apply would create (no network)
   passctl play products apply --app <slug>   Google Play: create the missing one-time product
   passctl play intro sync     --app <slug>   Google Play: put the regional introductory prices on the catalog amounts
@@ -160,6 +161,16 @@ func run(args []string) error {
 			fmt.Printf("== %s (%s)\n", a.Name, a.IOSBundleID)
 			return asc.Provision(ctx, asc.Live{C: cl}, a, pass, os.Stdout)
 		})
+
+	case "asc intro sync":
+		if pass.Intro == nil {
+			return fmt.Errorf("there is no introductory price any more")
+		}
+		cl, err := asc.NewFromEnv()
+		if err != nil {
+			return err
+		}
+		return forApps(cat, c, func(a catalog.App) error { return asc.SyncIntro(ctx, asc.Live{C: cl}, a, pass, os.Stdout) })
 
 	case "asc iaps":
 		cl, err := asc.NewFromEnv()
