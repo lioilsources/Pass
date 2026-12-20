@@ -106,7 +106,7 @@ už při založení). Druhé spuštění nic nemění, ani cenu.
 
 ### 3.1 Jednou za účet
 - Play Console → **Monetization setup**: Play Billing aktivní, obchodní profil a platební údaje
-  hotové (jinak `inappproducts.insert` vrací 403 „not eligible“).
+  hotové (jinak `onetimeproducts.patch` vrací 403 „not eligible“).
 - Service account pro `passctl` (může být stejný jako pro RevenueCat): Play Console → Users and
   permissions → Invite → service account e-mail → *Manage store presence → View app information,
   Manage in-app products*; pro subscriptions navíc *Manage orders and subscriptions*.
@@ -119,9 +119,11 @@ export GOOGLE_PLAY_SERVICE_ACCOUNT_JSON=…
 passctl play products plan  --app kirian
 passctl play products apply --app kirian
 ```
-Co `apply` udělá: one-time product `pass_lifetime` (managed, `en-US` title „Ol1n Pass“, default
-price 49,99 USD, status active) a subscription `pass_yearly` s base plan `yearly` (P1Y, auto-renewing,
-cena USD + EUR pro ostatní regiony). Produkt musí mít appka aspoň v **internal testing** nahranou
+Co `apply` udělá (API `monetization.onetimeproducts`; staré `inappproducts` Google vypnul, 403):
+one-time product `pass_lifetime` s jednou purchase option `buy` (backwards compatible) a `en-US`
+titulkem „Ol1n Pass“, cenu z `pass.intro` v katalogu (i po zemích, zbytek přepočte Play z USD) a
+aktivaci. Druhé spuštění nic nemění, jen dokončí aktivaci konceptu. Jen s `--yearly` navíc
+subscription `pass_yearly` s base plan `yearly` (P1Y, USD + EUR pro ostatní regiony). Produkt musí mít appka aspoň v **internal testing** nahranou
 APK/AAB s Billing permission, jinak Play Console produkt odmítne aktivovat — pořadí: první build
 s `ol1n_pass` → internal track → `passctl play products apply`.
 

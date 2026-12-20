@@ -32,6 +32,12 @@ const (
 	// derive it from USD at a fixed, rounded rate so the plan stays deterministic.
 	// Adjust in Play Console if the rate drifts a lot.
 	eurPerUSD = 0.92
+
+	// BuyOption is the purchase option of every one-time product passctl creates.
+	BuyOption   = "buy"
+	available   = "AVAILABLE"
+	stateDraft  = "DRAFT"
+	oneTimeMask = "listings,purchaseOptions"
 )
 
 var errNotFound = errors.New("gplay: not found")
@@ -47,15 +53,15 @@ func IsNotFound(err error) bool {
 
 // API is what the provisioner needs.
 type API interface {
-	GetInApp(ctx context.Context, pkg, sku string) (*androidpublisher.InAppProduct, error)
-	InsertInApp(ctx context.Context, pkg string, p *androidpublisher.InAppProduct) error
-	UpdateInApp(ctx context.Context, pkg string, p *androidpublisher.InAppProduct) error
+	GetOneTime(ctx context.Context, pkg, sku string) (*androidpublisher.OneTimeProduct, error)
+	// ConvertPrices converts a USD price to every country Play sells in.
+	ConvertPrices(ctx context.Context, pkg string, usd *androidpublisher.Money) (*androidpublisher.ConvertRegionPricesResponse, error)
+	// PutOneTime creates the product or updates the fields in mask.
+	PutOneTime(ctx context.Context, pkg string, p *androidpublisher.OneTimeProduct, mask string) error
+	ActivateOption(ctx context.Context, pkg, sku, optionID string) error
 	GetSubscription(ctx context.Context, pkg, productID string) (*androidpublisher.Subscription, error)
 	CreateSubscription(ctx context.Context, pkg, productID string, s *androidpublisher.Subscription) error
 }
-
-// Micros converts a USD amount to Play's priceMicros string.
-func Micros(usd float64) string { return fmt.Sprintf("%d", int64(math.Round(usd*1_000_000))) }
 
 // Money converts an amount to the Money type (units + nanos).
 func Money(amount float64, currency string) *androidpublisher.Money {
@@ -64,54 +70,124 @@ func Money(amount float64, currency string) *androidpublisher.Money {
 	return &androidpublisher.Money{CurrencyCode: currency, Units: int64(units), Nanos: nanos}
 }
 
-// LifetimeProduct builds the tier 0 one-time product.
-func LifetimeProduct(pkg string, pass catalog.Pass) *androidpublisher.InAppProduct {
-	return LifetimeTierProduct(pkg, catalog.AndroidLifetimeSKU, pass.LifetimeUSD)
-}
+type regionConfig = androidpublisher.OneTimeProductPurchaseOptionRegionalPricingAndAvailabilityConfig
 
-// LifetimeTierProduct builds the one-time product of one lifetime tier.
-func LifetimeTierProduct(pkg, sku string, usd float64) *androidpublisher.InAppProduct {
-	return &androidpublisher.InAppProduct{
-		PackageName:     pkg,
-		Sku:             sku,
-		PurchaseType:    "managedUser",
-		Status:          "active",
-		DefaultLanguage: Language,
-		DefaultPrice:    &androidpublisher.Price{Currency: "USD", PriceMicros: Micros(usd)},
-		Listings: map[string]androidpublisher.InAppProductListing{
-			Language: {Title: LifetimeName, Description: LifetimeDesc},
+// lifetimeProduct builds the one-time product of one lifetime tier, bought once
+// through a single purchase option that older billing flows see as well.
+func lifetimeProduct(pkg, sku string) *androidpublisher.OneTimeProduct {
+	return &androidpublisher.OneTimeProduct{
+		PackageName: pkg,
+		ProductId:   sku,
+		Listings: []*androidpublisher.OneTimeProductListing{
+			{LanguageCode: Language, Title: LifetimeName, Description: LifetimeDesc},
 		},
+		PurchaseOptions: []*androidpublisher.OneTimeProductPurchaseOption{{
+			PurchaseOptionId: BuyOption,
+			BuyOption:        &androidpublisher.OneTimeProductBuyPurchaseOption{LegacyCompatible: true},
+		}},
 	}
 }
 
-// introProduct is the tier 0 product at its introductory price. Play has no
-// dated price for a one-time product outside of offers, and an offer would show
-// the full price struck through, so EndIntro raises the price afterwards.
-func introProduct(pkg, sku string, in *catalog.Intro) *androidpublisher.InAppProduct {
-	p := LifetimeTierProduct(pkg, sku, in.PriceUSD)
-	p.Prices = map[string]androidpublisher.Price{}
-	for _, r := range in.Regional {
-		p.Prices[r.Region] = androidpublisher.Price{Currency: r.Currency, PriceMicros: Micros(r.Amount)}
+// setPrices prices a purchase option in every country: USD converted by Play,
+// except for the countries with a price of their own. Countries already
+// configured keep their availability.
+func setPrices(ctx context.Context, api API, p *androidpublisher.OneTimeProduct, opt *androidpublisher.OneTimeProductPurchaseOption, usd float64, regional []catalog.RegionalPrice) error {
+	base := Money(usd, "USD")
+	conv, err := api.ConvertPrices(ctx, p.PackageName, base)
+	if err != nil {
+		return fmt.Errorf("convert %.2f USD: %w", usd, err)
 	}
-	return p
+	prices := map[string]*androidpublisher.Money{}
+	for region, c := range conv.ConvertedRegionPrices {
+		prices[region] = c.Price
+	}
+	prices["US"] = base
+	var wrong []error
+	for _, r := range regional {
+		if c := prices[r.Region]; c != nil && c.CurrencyCode != r.Currency {
+			wrong = append(wrong, fmt.Errorf("%s: Play sells in %s, the catalog has %s", r.Region, c.CurrencyCode, r.Currency))
+		}
+		prices[r.Region] = Money(r.Amount, r.Currency)
+	}
+	if err := errors.Join(wrong...); err != nil {
+		return err
+	}
+
+	for _, c := range opt.RegionalPricingAndAvailabilityConfigs {
+		if m, ok := prices[c.RegionCode]; ok {
+			c.Price = m
+			delete(prices, c.RegionCode)
+		}
+	}
+	for _, region := range slices.Sorted(maps.Keys(prices)) {
+		opt.RegionalPricingAndAvailabilityConfigs = append(opt.RegionalPricingAndAvailabilityConfigs,
+			&regionConfig{RegionCode: region, Availability: available, Price: prices[region]})
+	}
+	if o := conv.ConvertedOtherRegionsPrice; o != nil {
+		if opt.NewRegionsConfig == nil {
+			opt.NewRegionsConfig = &androidpublisher.OneTimeProductPurchaseOptionNewRegionsConfig{Availability: available}
+		}
+		opt.NewRegionsConfig.UsdPrice, opt.NewRegionsConfig.EurPrice = o.UsdPrice, o.EurPrice
+	}
+	p.RegionsVersion = conv.RegionVersion
+	return nil
+}
+
+// buyOption is the option the apps sell: the one older billing flows see, else
+// the only one that can be bought. The product may come from Play Console, so
+// its id is not necessarily BuyOption.
+func buyOption(p *androidpublisher.OneTimeProduct) (*androidpublisher.OneTimeProductPurchaseOption, error) {
+	var buys []*androidpublisher.OneTimeProductPurchaseOption
+	for _, o := range p.PurchaseOptions {
+		if o.BuyOption == nil {
+			continue
+		}
+		if o.BuyOption.LegacyCompatible {
+			return o, nil
+		}
+		buys = append(buys, o)
+	}
+	if len(buys) != 1 {
+		return nil, fmt.Errorf("%s: %d purchase options can be bought and none is backwards compatible; fix it in Play Console", p.ProductId, len(buys))
+	}
+	return buys[0], nil
+}
+
+func priceIn(o *androidpublisher.OneTimeProductPurchaseOption, region string) *androidpublisher.Money {
+	for _, c := range o.RegionalPricingAndAvailabilityConfigs {
+		if c.RegionCode == region {
+			return c.Price
+		}
+	}
+	return nil
+}
+
+func sameMoney(a, b *androidpublisher.Money) bool {
+	return a != nil && b != nil && a.CurrencyCode == b.CurrencyCode && a.Units == b.Units && a.Nanos == b.Nanos
 }
 
 // EndIntro puts the lifetime product of one app on the full price, converted
 // anew for every country. It does nothing when the full price is already set.
+// Play has no dated price for a one-time product outside of offers, and an
+// offer would show the full price struck through.
 func EndIntro(ctx context.Context, api API, app catalog.App, pass catalog.Pass, w io.Writer) error {
 	pkg, sku := app.AndroidPackage, catalog.AndroidLifetimeSKU
-	cur, err := api.GetInApp(ctx, pkg, sku)
+	cur, err := api.GetOneTime(ctx, pkg, sku)
 	if err != nil {
 		return fmt.Errorf("get %s: %w", sku, err)
 	}
-	full := LifetimeProduct(pkg, pass)
-	if cur.DefaultPrice != nil && cur.DefaultPrice.PriceMicros == full.DefaultPrice.PriceMicros {
+	opt, err := buyOption(cur)
+	if err != nil {
+		return err
+	}
+	if sameMoney(priceIn(opt, "US"), Money(pass.LifetimeUSD, "USD")) {
 		fmt.Fprintf(w, "%s in %s already costs %.2f USD\n", sku, pkg, pass.LifetimeUSD)
 		return nil
 	}
-	full.Listings = cur.Listings
-	full.Status = cur.Status
-	if err := api.UpdateInApp(ctx, pkg, full); err != nil {
+	if err := setPrices(ctx, api, cur, opt, pass.LifetimeUSD, nil); err != nil {
+		return fmt.Errorf("price %s: %w", sku, err)
+	}
+	if err := api.PutOneTime(ctx, pkg, cur, "purchaseOptions"); err != nil {
 		return fmt.Errorf("update %s: %w", sku, err)
 	}
 	fmt.Fprintf(w, "%s in %s raised to %.2f USD, other currencies converted anew\n", sku, pkg, pass.LifetimeUSD)
@@ -154,27 +230,45 @@ func Provision(ctx context.Context, api API, app catalog.App, pass catalog.Pass,
 	pkg := app.AndroidPackage
 	say := func(format string, args ...any) { fmt.Fprintf(w, format+"\n", args...) }
 
-	// Tier 0 is pass_lifetime; tiers k ≥ 1 are pass_lifetime_s<k>. An existing
-	// product is never touched, so its price stays whatever it is.
+	// Tier 0 is pass_lifetime; tiers k ≥ 1 are pass_lifetime_s<k>. The price of
+	// an existing product stays whatever it is.
 	for k, tier := range pass.Tiers() {
 		sku := catalog.TierProductIDsFor(app.Slug, k).Android
-		if _, err := api.GetInApp(ctx, pkg, sku); IsNotFound(err) {
-			product, usd := LifetimeTierProduct(pkg, sku, tier.PriceUSD), tier.PriceUSD
-			if pass.Intro != nil {
-				product, usd = introProduct(pkg, sku, pass.Intro), pass.Intro.PriceUSD
-			}
-			if err := api.InsertInApp(ctx, pkg, product); err != nil {
-				return fmt.Errorf("insert %s: %w", sku, err)
-			}
-			if pass.Intro != nil {
-				say("introductory price through %s; on %s run `passctl play intro end` to raise it to %.2f USD", pass.Intro.Ends, pass.Intro.FullPriceFrom(), tier.PriceUSD)
-			}
-			say("created one-time product %s (tier %d) in %s (%.2f USD, auto-converted to other currencies)", sku, k, pkg, usd)
-		} else if err != nil {
+		cur, err := api.GetOneTime(ctx, pkg, sku)
+		if err != nil && !IsNotFound(err) {
 			return fmt.Errorf("get %s: %w", sku, err)
-		} else {
-			say("one-time product %s (tier %d) exists in %s", sku, k, pkg)
 		}
+		if err == nil {
+			say("one-time product %s (tier %d) exists in %s", sku, k, pkg)
+			// A run that stopped between creating and activating left a draft.
+			if opt, err := buyOption(cur); err != nil {
+				return err
+			} else if opt.State == stateDraft {
+				if err := api.ActivateOption(ctx, pkg, sku, opt.PurchaseOptionId); err != nil {
+					return fmt.Errorf("activate %s: %w", sku, err)
+				}
+				say("activated %s, it was a draft", sku)
+			}
+			continue
+		}
+		usd, regional := tier.PriceUSD, []catalog.RegionalPrice(nil)
+		if pass.Intro != nil {
+			usd, regional = pass.Intro.PriceUSD, pass.Intro.Regional
+		}
+		product := lifetimeProduct(pkg, sku)
+		if err := setPrices(ctx, api, product, product.PurchaseOptions[0], usd, regional); err != nil {
+			return fmt.Errorf("price %s: %w", sku, err)
+		}
+		if err := api.PutOneTime(ctx, pkg, product, oneTimeMask); err != nil {
+			return fmt.Errorf("create %s: %w", sku, err)
+		}
+		if err := api.ActivateOption(ctx, pkg, sku, BuyOption); err != nil {
+			return fmt.Errorf("activate %s (created as a draft, run apply again): %w", sku, err)
+		}
+		if pass.Intro != nil {
+			say("introductory price through %s; on %s run `passctl play intro end` to raise it to %.2f USD", pass.Intro.Ends, pass.Intro.FullPriceFrom(), tier.PriceUSD)
+		}
+		say("created one-time product %s (tier %d) in %s (%.2f USD, auto-converted to other currencies)", sku, k, pkg, usd)
 	}
 
 	if pass.YearlyUSD <= 0 {
@@ -214,19 +308,33 @@ func NewFromEnv(ctx context.Context) (*Live, error) {
 	return &Live{S: svc}, nil
 }
 
-func (l *Live) GetInApp(ctx context.Context, pkg, sku string) (*androidpublisher.InAppProduct, error) {
-	return l.S.Inappproducts.Get(pkg, sku).Context(ctx).Do()
+func (l *Live) GetOneTime(ctx context.Context, pkg, sku string) (*androidpublisher.OneTimeProduct, error) {
+	return l.S.Monetization.Onetimeproducts.Get(pkg, sku).Context(ctx).Do()
 }
 
-func (l *Live) InsertInApp(ctx context.Context, pkg string, p *androidpublisher.InAppProduct) error {
-	_, err := l.S.Inappproducts.Insert(pkg, p).AutoConvertMissingPrices(true).Context(ctx).Do()
+func (l *Live) ConvertPrices(ctx context.Context, pkg string, usd *androidpublisher.Money) (*androidpublisher.ConvertRegionPricesResponse, error) {
+	r, err := l.S.Monetization.ConvertRegionPrices(pkg, &androidpublisher.ConvertRegionPricesRequest{Price: usd}).Context(ctx).Do()
+	if err != nil {
+		return nil, err
+	}
+	if r.RegionVersion == nil || len(r.ConvertedRegionPrices) == 0 {
+		return nil, errors.New("gplay: Play returned no converted prices")
+	}
+	return r, nil
+}
+
+func (l *Live) PutOneTime(ctx context.Context, pkg string, p *androidpublisher.OneTimeProduct, mask string) error {
+	_, err := l.S.Monetization.Onetimeproducts.Patch(pkg, p.ProductId, p).AllowMissing(true).
+		UpdateMask(mask).RegionsVersionVersion(p.RegionsVersion.Version).Context(ctx).Do()
 	return err
 }
 
-// UpdateInApp replaces the product; prices it does not list are converted from
-// the default price.
-func (l *Live) UpdateInApp(ctx context.Context, pkg string, p *androidpublisher.InAppProduct) error {
-	_, err := l.S.Inappproducts.Update(pkg, p.Sku, p).AutoConvertMissingPrices(true).Context(ctx).Do()
+func (l *Live) ActivateOption(ctx context.Context, pkg, sku, optionID string) error {
+	_, err := l.S.Monetization.Onetimeproducts.PurchaseOptions.BatchUpdateStates(pkg, sku, &androidpublisher.BatchUpdatePurchaseOptionStatesRequest{
+		Requests: []*androidpublisher.UpdatePurchaseOptionStateRequest{{
+			ActivatePurchaseOptionRequest: &androidpublisher.ActivatePurchaseOptionRequest{PackageName: pkg, ProductId: sku, PurchaseOptionId: optionID},
+		}},
+	}).Context(ctx).Do()
 	return err
 }
 
@@ -246,24 +354,34 @@ func (l *Live) CreateSubscription(ctx context.Context, pkg, productID string, s 
 // Planner records what apply would do.
 type Planner struct{ Steps []string }
 
-func (p *Planner) GetInApp(_ context.Context, pkg, sku string) (*androidpublisher.InAppProduct, error) {
-	p.Steps = append(p.Steps, fmt.Sprintf("inappproducts.get %s/%s", pkg, sku))
+func (p *Planner) GetOneTime(_ context.Context, pkg, sku string) (*androidpublisher.OneTimeProduct, error) {
+	p.Steps = append(p.Steps, fmt.Sprintf("onetimeproducts.get %s/%s", pkg, sku))
 	return nil, errNotFound
 }
 
-func (p *Planner) InsertInApp(_ context.Context, pkg string, ip *androidpublisher.InAppProduct) error {
-	regional := ""
-	for _, r := range slices.Sorted(maps.Keys(ip.Prices)) {
-		regional += fmt.Sprintf(", %s %s %s micros", r, ip.Prices[r].Currency, ip.Prices[r].PriceMicros)
+// ConvertPrices has no rates offline; the plan lists only the prices we set.
+func (p *Planner) ConvertPrices(_ context.Context, pkg string, usd *androidpublisher.Money) (*androidpublisher.ConvertRegionPricesResponse, error) {
+	p.Steps = append(p.Steps, fmt.Sprintf("convertRegionPrices %s {%s} → every other country", pkg, moneyText(usd)))
+	return &androidpublisher.ConvertRegionPricesResponse{}, nil
+}
+
+func (p *Planner) PutOneTime(_ context.Context, pkg string, o *androidpublisher.OneTimeProduct, mask string) error {
+	prices := ""
+	for _, c := range o.PurchaseOptions[0].RegionalPricingAndAvailabilityConfigs {
+		prices += fmt.Sprintf(", %s %s", c.RegionCode, moneyText(c.Price))
 	}
-	p.Steps = append(p.Steps, fmt.Sprintf("inappproducts.insert %s/%s {%s, %s, %s %s micros%s, listing %q}",
-		pkg, ip.Sku, ip.PurchaseType, ip.Status, ip.DefaultPrice.Currency, ip.DefaultPrice.PriceMicros, regional, ip.Listings[Language].Title))
+	p.Steps = append(p.Steps, fmt.Sprintf("onetimeproducts.patch %s/%s (%s) {option %s%s, listing %q}",
+		pkg, o.ProductId, mask, o.PurchaseOptions[0].PurchaseOptionId, prices, o.Listings[0].Title))
 	return nil
 }
 
-func (p *Planner) UpdateInApp(_ context.Context, pkg string, ip *androidpublisher.InAppProduct) error {
-	p.Steps = append(p.Steps, fmt.Sprintf("inappproducts.update %s/%s {%s %s micros}", pkg, ip.Sku, ip.DefaultPrice.Currency, ip.DefaultPrice.PriceMicros))
+func (p *Planner) ActivateOption(_ context.Context, pkg, sku, optionID string) error {
+	p.Steps = append(p.Steps, fmt.Sprintf("purchaseOptions.batchUpdateStates %s/%s {activate %s}", pkg, sku, optionID))
 	return nil
+}
+
+func moneyText(m *androidpublisher.Money) string {
+	return fmt.Sprintf("%d.%02d %s", m.Units, m.Nanos/10_000_000, m.CurrencyCode)
 }
 
 func (p *Planner) GetSubscription(_ context.Context, pkg, id string) (*androidpublisher.Subscription, error) {
