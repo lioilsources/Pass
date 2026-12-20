@@ -63,6 +63,14 @@ type memAPI struct {
 	pricing []string
 }
 
+// Currencies defaults to the Czech koruna, the only regional price in the fixture.
+func (m *memAPI) Currencies(context.Context) (map[string]string, error) {
+	if m.currencies != nil {
+		return m.currencies, nil
+	}
+	return map[string]string{"CZE": "CZK"}, nil
+}
+
 func (m *memAPI) FindIAP(_ context.Context, _, productID string) (Resource, error) {
 	if r, ok := m.iaps[productID]; ok {
 		return r, nil
@@ -164,5 +172,30 @@ func TestCountsSkipsAllBundles(t *testing.T) {
 	}
 	if got := UnlockValueUSD(iaps); got != 0.99 {
 		t.Fatalf("UnlockValueUSD = %v", got)
+	}
+}
+
+// SyncIntro replaces an existing schedule, and creates no products.
+func TestSyncIntroReplacesSchedule(t *testing.T) {
+	cat, _ := catalogtest.Tiered()
+	cat.Pass.LifetimeTiers = nil
+	cat.Pass.Intro = &catalog.Intro{PriceUSD: 19.99, Ends: "2027-01-31", Regional: []catalog.RegionalPrice{
+		{Territory: "CZE", Currency: "CZK", Amount: 499}, {Territory: "UKR", Currency: "UAH", Amount: 899}}}
+	id := "com.ol1n.pass.lifetime.kirian"
+	m := &memAPI{
+		Planner: &Planner{currencies: map[string]string{"CZE": "CZK", "UKR": "USD"}},
+		iaps:    map[string]Resource{id: {ID: id}},
+		priced:  map[string]bool{id: true},
+	}
+	var out bytes.Buffer
+	if err := SyncIntro(context.Background(), m, *cat.Find("kirian"), cat.Pass, &out); err != nil {
+		t.Fatal(err)
+	}
+	if len(m.schedule) != 3 || m.schedule[2].End != "2027-02-01" || len(m.created) != 0 {
+		t.Fatalf("%+v %v", m.schedule, m.created)
+	}
+	delete(m.iaps, id)
+	if err := SyncIntro(context.Background(), m, *cat.Find("kirian"), cat.Pass, &out); err == nil {
+		t.Error("missing product accepted")
 	}
 }

@@ -32,6 +32,8 @@ const (
 type API interface {
 	FindApp(ctx context.Context, bundleID string) (appID string, err error)
 	Territories(ctx context.Context) ([]string, error)
+	// Currencies maps each App Store territory to the currency it sells in.
+	Currencies(ctx context.Context) (map[string]string, error)
 
 	FindIAP(ctx context.Context, appID, productID string) (Resource, error)
 	CreateIAP(ctx context.Context, appID, productID, name, reviewNote string) (Resource, error)
@@ -69,8 +71,10 @@ type SchedulePrice struct {
 // lifetimePrices resolves the price schedule of a lifetime product: one
 // open-ended price, or the introductory price followed by the full one. A
 // regional introductory price has no successor of its own; from End on the
-// country follows the price Apple converts from the base territory.
-func lifetimePrices(ctx context.Context, api API, iapID string, full float64, intro *catalog.Intro) ([]SchedulePrice, error) {
+// country follows the price Apple converts from the base territory. A price
+// point carries no currency, so a country the App Store sells to in another
+// currency than the catalog's (Ukraine: USD, not UAH) is left to the conversion.
+func lifetimePrices(ctx context.Context, api API, w io.Writer, iapID string, full float64, intro *catalog.Intro) ([]SchedulePrice, error) {
 	if intro == nil {
 		pp, err := api.IAPPricePoint(ctx, iapID, BaseTerritory, full)
 		return []SchedulePrice{{PricePointID: pp}}, err
@@ -85,10 +89,25 @@ func lifetimePrices(ctx context.Context, api API, iapID string, full float64, in
 		return nil, err
 	}
 	prices := []SchedulePrice{{PricePointID: first, End: from}, {PricePointID: then, Start: from}}
+	var currencies map[string]string
+	if len(intro.Regional) > 0 {
+		if currencies, err = api.Currencies(ctx); err != nil {
+			return nil, err
+		}
+	}
 	// Look every country up before giving up, so one run lists all the amounts
 	// the store does not offer.
 	var missing []error
 	for _, r := range intro.Regional {
+		cur := currencies[r.Territory]
+		if cur == "" {
+			missing = append(missing, fmt.Errorf("%s: the App Store reports no currency", r.Territory))
+			continue
+		}
+		if cur != r.Currency {
+			fmt.Fprintf(w, "%s: the App Store sells in %s, not %s; price converted from %.2f USD\n", r.Territory, cur, r.Currency, intro.PriceUSD)
+			continue
+		}
 		pp, err := api.IAPPricePoint(ctx, iapID, r.Territory, r.Amount)
 		if err != nil {
 			missing = append(missing, fmt.Errorf("%s: %w", r.Territory, err))
@@ -249,7 +268,7 @@ func provisionLifetime(ctx context.Context, api API, w io.Writer, appID, slug st
 	if err := ensure(ctx, w, what,
 		func() (bool, error) { return api.HasIAPPriceSchedule(ctx, iap.ID) },
 		func() error {
-			prices, err := lifetimePrices(ctx, api, iap.ID, tier.PriceUSD, intro)
+			prices, err := lifetimePrices(ctx, api, w, iap.ID, tier.PriceUSD, intro)
 			if err != nil {
 				return err
 			}
@@ -260,6 +279,36 @@ func provisionLifetime(ctx context.Context, api API, w io.Writer, appID, slug st
 	return ensure(ctx, w, fmt.Sprintf("%s availability (%d territories)", productID, len(territories)),
 		func() (bool, error) { return api.HasIAPAvailability(ctx, iap.ID) },
 		func() error { return api.CreateIAPAvailability(ctx, iap.ID, territories) })
+}
+
+// SyncIntro replaces the price schedules of one app's lifetime products with
+// the ones the catalog implies: the introductory price, its regional amounts
+// and the full price that follows. It creates no products.
+func SyncIntro(ctx context.Context, api API, app catalog.App, pass catalog.Pass, w io.Writer) error {
+	if pass.Intro == nil {
+		return errors.New("there is no introductory price any more")
+	}
+	appID, err := api.FindApp(ctx, app.IOSBundleID)
+	if err != nil {
+		return fmt.Errorf("app %s: %w", app.IOSBundleID, err)
+	}
+	for k, tier := range pass.Tiers() {
+		productID := catalog.TierProductIDsFor(app.Slug, k).IOS
+		iap, err := api.FindIAP(ctx, appID, productID)
+		if err != nil {
+			return fmt.Errorf("find IAP %s: %w", productID, err)
+		}
+		prices, err := lifetimePrices(ctx, api, w, iap.ID, tier.PriceUSD, pass.Intro)
+		if err != nil {
+			return fmt.Errorf("%s: %w", productID, err)
+		}
+		if err := api.CreateIAPPriceSchedule(ctx, iap.ID, BaseTerritory, prices); err != nil {
+			return fmt.Errorf("%s price schedule: %w", productID, err)
+		}
+		fmt.Fprintf(w, "replaced %s price schedule: %.2f USD through %s, then %.2f USD, %d countries with their own price\n",
+			productID, pass.Intro.PriceUSD, pass.Intro.Ends, tier.PriceUSD, len(prices)-2)
+	}
+	return nil
 }
 
 func ensure(_ context.Context, w io.Writer, what string, has func() (bool, error), create func() error) error {
@@ -323,6 +372,22 @@ func (l Live) Territories(ctx context.Context) ([]string, error) {
 	out := make([]string, 0, len(ts))
 	for _, t := range ts {
 		out = append(out, t.ID)
+	}
+	return out, nil
+}
+
+func (l Live) Currencies(ctx context.Context) (map[string]string, error) {
+	doc, err := l.C.Get(ctx, "/v1/territories", url.Values{"limit": {"200"}})
+	if err != nil {
+		return nil, err
+	}
+	ts, err := doc.Many()
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]string, len(ts))
+	for _, t := range ts {
+		out[t.ID] = t.Str("currency")
 	}
 	return out, nil
 }

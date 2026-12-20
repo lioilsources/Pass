@@ -1,6 +1,7 @@
 package asc
 
 import (
+	"bytes"
 	"context"
 	"net/http"
 	"net/http/httptest"
@@ -19,6 +20,10 @@ func TestMissingRegionalPricePoints(t *testing.T) {
 	}
 	var srv *httptest.Server
 	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/v1/territories" {
+			w.Write([]byte(`{"data":[{"type":"territories","id":"CZE","attributes":{"currency":"CZK"}},{"type":"territories","id":"GBR","attributes":{"currency":"GBP"}},{"type":"territories","id":"JPN","attributes":{"currency":"JPY"}},{"type":"territories","id":"UKR","attributes":{"currency":"USD"}}]}`))
+			return
+		}
 		q := r.URL.Query()
 		terr := q.Get("filter[territory]")
 		price, next := pages[terr][0], `,"links":{"next":"`+srv.URL+r.URL.Path+`?cursor=2&filter%5Bterritory%5D=`+terr+`"}`
@@ -36,8 +41,9 @@ func TestMissingRegionalPricePoints(t *testing.T) {
 	c.BaseURL = srv.URL
 
 	intro := &catalog.Intro{PriceUSD: 19.99, Ends: "2027-01-31", Regional: []catalog.RegionalPrice{
-		{Territory: "CZE", Amount: 499}, {Territory: "GBR", Amount: 15.49}, {Territory: "JPN", Amount: 3249}}}
-	_, err = lifetimePrices(context.Background(), Live{C: c}, "IAP1", 49.99, intro)
+		{Territory: "CZE", Currency: "CZK", Amount: 499}, {Territory: "GBR", Currency: "GBP", Amount: 15.49}, {Territory: "JPN", Currency: "JPY", Amount: 3249}}}
+	var out bytes.Buffer
+	_, err = lifetimePrices(context.Background(), Live{C: c}, &out, "IAP1", 49.99, intro)
 	if err == nil {
 		t.Fatal("missing price points accepted")
 	}
@@ -50,9 +56,18 @@ func TestMissingRegionalPricePoints(t *testing.T) {
 		t.Errorf("CZE has the price: %v", err)
 	}
 
-	intro.Regional = intro.Regional[:1]
-	prices, err := lifetimePrices(context.Background(), Live{C: c}, "IAP1", 49.99, intro)
+	// 899 UAH must not become 899 USD where the App Store sells in dollars.
+	intro.Regional = append(intro.Regional[:1:1], catalog.RegionalPrice{Territory: "UKR", Currency: "UAH", Amount: 899})
+	prices, err := lifetimePrices(context.Background(), Live{C: c}, &out, "IAP1", 49.99, intro)
 	if err != nil || len(prices) != 3 || prices[1].PricePointID != "USA49.99" || prices[2].PricePointID != "CZE499.0" {
 		t.Fatalf("%+v %v", prices, err)
+	}
+	if !strings.Contains(out.String(), "UKR: the App Store sells in USD, not UAH") {
+		t.Errorf("skipped country not reported: %q", out.String())
+	}
+
+	intro.Regional = []catalog.RegionalPrice{{Territory: "XXX", Currency: "EUR", Amount: 1}}
+	if _, err := lifetimePrices(context.Background(), Live{C: c}, &out, "IAP1", 49.99, intro); err == nil {
+		t.Error("a territory without a known currency was accepted")
 	}
 }

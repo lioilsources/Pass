@@ -15,6 +15,8 @@ import (
 // which is the point of a plan.
 type Planner struct {
 	Steps []string
+	// currencies answers Currencies; without network the catalog's are assumed.
+	currencies map[string]string
 }
 
 func (p *Planner) step(format string, args ...any) {
@@ -23,7 +25,12 @@ func (p *Planner) step(format string, args ...any) {
 
 // Plan runs Provision against a Planner and writes the numbered steps to w.
 func Plan(app catalog.App, pass catalog.Pass, w io.Writer) error {
-	p := &Planner{}
+	p := &Planner{currencies: map[string]string{}}
+	if pass.Intro != nil {
+		for _, r := range pass.Intro.Regional {
+			p.currencies[r.Territory] = r.Currency
+		}
+	}
 	if err := Provision(context.Background(), p, app, pass, io.Discard); err != nil {
 		return err
 	}
@@ -53,6 +60,11 @@ func (p *Planner) FindApp(_ context.Context, bundleID string) (string, error) {
 func (p *Planner) Territories(context.Context) ([]string, error) {
 	p.step("GET /v1/territories → <all territories>")
 	return []string{"<all territories>"}, nil
+}
+
+func (p *Planner) Currencies(context.Context) (map[string]string, error) {
+	p.step("GET /v1/territories → currencies (a regional price in another currency is skipped)")
+	return p.currencies, nil
 }
 
 func (p *Planner) FindIAP(_ context.Context, appID, productID string) (Resource, error) {
