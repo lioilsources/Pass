@@ -109,7 +109,7 @@ nahrávat review screenshoty.
 - `/pass` (cs) a `/pass.en` (en) jsou standalone stránky z `site/` v tomto repu; `/pass.json` je
   `catalog/apps.json` servírovaný ze `static/`. Všechny tři kopíruje `make sync-site`; v `ol1n.now`
   se **needitují** (jeho CLAUDE.md to říká).
-- Publikace: v `ol1n.now` `git add pages/pass.html pages/pass.en.html assets/css/pass.css static/pass.json`
+- Publikace: v `ol1n.now` `git add pages/pass*.html assets/css/pass.css static/pass.json`
   → commit → push → `make deploy` (deploy staví z `origin/main`, lokální dist se nikam nedostane).
   Po deployi `curl -s https://olin.now/pass.json | jq .updated`.
 - Paywally appek čtou `pass.json` z webu s fallbackem na bundlovanou kopii, takže deploy webu je
