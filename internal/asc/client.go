@@ -14,6 +14,7 @@ import (
 	"context"
 	"crypto/ecdsa"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -37,6 +38,9 @@ type Client struct {
 	BaseURL  string
 	HTTP     *http.Client
 	now      func() time.Time
+	// readRetries are the pauses before repeating a read Apple answered with a
+	// server error. Writes are never repeated: they may have gone through.
+	readRetries []time.Duration
 }
 
 // NewFromEnv reads ASC_KEY_ID, ASC_ISSUER_ID and ASC_PRIVATE_KEY_PATH (the
@@ -61,9 +65,10 @@ func New(keyID, issuerID string, pem []byte) (*Client, error) {
 	}
 	return &Client{
 		KeyID: keyID, IssuerID: issuerID, Key: key,
-		BaseURL: DefaultBaseURL,
-		HTTP:    &http.Client{Timeout: 30 * time.Second},
-		now:     time.Now,
+		BaseURL:     DefaultBaseURL,
+		HTTP:        &http.Client{Timeout: 30 * time.Second},
+		now:         time.Now,
+		readRetries: []time.Duration{2 * time.Second, 5 * time.Second, 15 * time.Second, 30 * time.Second},
 	}, nil
 }
 
@@ -205,9 +210,26 @@ func (c *Client) do(ctx context.Context, method, path string, query url.Values, 
 	return &doc, nil
 }
 
+// read is a GET that outlasts short outages (5xx, 429).
+func (c *Client) read(ctx context.Context, path string, query url.Values) (*Document, error) {
+	for _, pause := range c.readRetries {
+		doc, err := c.do(ctx, http.MethodGet, path, query, nil)
+		var he *HTTPError
+		if !errors.As(err, &he) || he.Status < 500 && he.Status != http.StatusTooManyRequests {
+			return doc, err
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(pause):
+		}
+	}
+	return c.do(ctx, http.MethodGet, path, query, nil)
+}
+
 // Get performs GET and follows `links.next` so lists are complete.
 func (c *Client) Get(ctx context.Context, path string, query url.Values) (*Document, error) {
-	doc, err := c.do(ctx, http.MethodGet, path, query, nil)
+	doc, err := c.read(ctx, path, query)
 	if err != nil {
 		return nil, err
 	}
@@ -217,7 +239,7 @@ func (c *Client) Get(ctx context.Context, path string, query url.Values) (*Docum
 		if err != nil {
 			break
 		}
-		page, err := c.do(ctx, http.MethodGet, nu.Path, nu.Query(), nil)
+		page, err := c.read(ctx, nu.Path, nu.Query())
 		if err != nil {
 			return nil, err
 		}
