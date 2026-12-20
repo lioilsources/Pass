@@ -207,5 +207,6 @@ sleva z původní ceny: za plnou cenu se Pass nikdy neprodával.
   Po založení zkontroluj v App Store Connect, že Česko má po skončení cenu přepočtenou z USD.
 - **Google Play:** produkt vznikne za zaváděcí cenu. První den po konci spusť
   `passctl play intro end --app <slug>`; dřív příkaz odmítne běžet.
+  Změnu zaváděcí ceny jen v některé zemi zapíše na Play `scripts/store-products.sh <slug> sync`.
 - Existujícím produktům `apply` cenu nemění. Posun konce akce je proto ruční změna v obou konzolích
   a v katalogu.
