@@ -37,9 +37,10 @@ sync-site: ## Copy site/ + catalog into the ol1n.now checkout ($(OLIN_NOW)); com
 	mkdir -p "$(OLIN_NOW)/static" "$(OLIN_NOW)/assets/css"
 	cp site/pass.html    "$(OLIN_NOW)/pages/pass.html"
 	cp site/pass.en.html "$(OLIN_NOW)/pages/pass.en.html"
+	for l in de es pt-BR vi uk ja; do cp site/pass.$$l.html "$(OLIN_NOW)/pages/pass.$$l.html"; done
 	cp site/pass.css     "$(OLIN_NOW)/assets/css/pass.css"
 	cp catalog/apps.json "$(OLIN_NOW)/static/pass.json"
-	@echo "synced → $(OLIN_NOW); now: cd $(OLIN_NOW) && python3 scripts/check-page-translation.py pages/pass.html pages/pass.en.html && make build"
+	@echo "synced → $(OLIN_NOW); now: cd $(OLIN_NOW) && for l in en de es pt-BR vi uk ja; do python3 scripts/check-page-translation.py pages/pass.html pages/pass.$$l.html; done && make build"
 
 docker: ## Build the pass-api image locally (smoke test; JODA builds its own)
 	docker build --platform linux/amd64 -t $(IMAGE):$(TAG) -f deploy/Dockerfile .
