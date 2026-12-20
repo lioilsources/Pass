@@ -19,8 +19,8 @@ const (
 	Locale             = "en-US"
 	BaseTerritory      = "USA"
 	ReviewNote         = "Ol1n Pass is a non-consumable purchased via In-App Purchase; the entitlement is shared across our own apps via our server (RevenueCat). The yearly subscription grants the same entitlement for one year. Test account: see App Review notes of the app."
-	LifetimeDesc       = "Unlocks all premium features in every app by Ol1n, including apps released later. Current list: olin.now/pass"
-	YearlyDesc         = "One year of all premium features in every app by Ol1n, including apps released later. Current list: olin.now/pass"
+	LifetimeDesc       = "Unlocks all premium features in every app by Ol1n"
+	YearlyDesc         = "One year of premium features in every app by Ol1n"
 	SubscriptionPeriod = "ONE_YEAR"
 	// TierReviewNote is appended to the review note of lifetime tiers k ≥ 1
 	// (Prompts/01-COMPLETE_THE_SET_PLAN.md §4).
