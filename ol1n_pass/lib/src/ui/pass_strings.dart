@@ -14,6 +14,7 @@ class PassStrings {
     required this.restore,
     required this.restored,
     required this.nothingToRestore,
+    required this.activating,
     required this.youHavePass,
     required this.unlockedAlsoIn,
     required this.comingSoon,
@@ -44,6 +45,7 @@ class PassStrings {
     restore: 'Obnovit nákupy',
     restored: 'Nákupy obnoveny.',
     nothingToRestore: 'Žádný nákup k obnovení.',
+    activating: 'Aktivuji Pass…',
     youHavePass: 'Máš Ol1n Pass',
     unlockedAlsoIn: 'Odemčeno i v:',
     comingSoon: 'brzy',
@@ -75,6 +77,7 @@ class PassStrings {
     restore: 'Restore purchases',
     restored: 'Purchases restored.',
     nothingToRestore: 'Nothing to restore.',
+    activating: 'Activating Pass…',
     youHavePass: 'You have Ol1n Pass',
     unlockedAlsoIn: 'Also unlocked in:',
     comingSoon: 'soon',
@@ -110,6 +113,9 @@ class PassStrings {
   final String restore;
   final String restored;
   final String nothingToRestore;
+
+  /// Shown while the store confirms a purchase; it can take a few seconds.
+  final String activating;
   final String youHavePass;
   final String unlockedAlsoIn;
   final String comingSoon;

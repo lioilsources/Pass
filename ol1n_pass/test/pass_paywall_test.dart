@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -151,6 +152,34 @@ void main() {
     expect(find.byKey(const ValueKey('pass-card-lifetime')), findsNothing);
     expect(find.byKey(const ValueKey('pass-show-code')), findsOneWidget);
     expect(find.byKey(const ValueKey('pass-app-lexify')), findsOneWidget);
+
+    await s.dispose();
+  });
+
+  testWidgets('shows "activating" while the store confirms the purchase', (tester) async {
+    final store = FakePassStore();
+    final gate = Completer<void>();
+    store.purchaseGate = gate.future;
+    final s = await _service(store);
+
+    await tester.pumpWidget(_app(PassPaywall(service: s)));
+    await tester.pumpAndSettle();
+    final lifetime = find.byKey(const ValueKey('pass-card-lifetime'));
+    await tester.tap(find.descendant(of: lifetime, matching: find.text('Koupit')));
+    await tester.pump();
+
+    expect(find.descendant(of: lifetime, matching: find.text('Aktivuji Pass…')), findsOneWidget);
+    expect(find.descendant(of: lifetime, matching: find.byType(CircularProgressIndicator)),
+        findsOneWidget);
+    expect(find.descendant(of: lifetime, matching: find.text('Koupit')), findsNothing);
+    expect(s.hasPass.value, isFalse);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(s.hasPass.value, isTrue);
+    expect(find.text('Aktivuji Pass…'), findsNothing);
+    expect(find.text('Máš Ol1n Pass'), findsOneWidget);
 
     await s.dispose();
   });
