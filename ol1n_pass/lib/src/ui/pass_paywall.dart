@@ -78,6 +78,10 @@ class _PassPaywallState extends State<PassPaywall> {
   PassService get service => widget.service ?? PassService.instance;
   bool _busy = false;
 
+  /// A Pass purchase is waiting for the store to confirm it. On iOS that
+  /// includes RevenueCat validating the receipt, which can take seconds.
+  String? _buying;
+
   Future<void> _run(Future<void> Function() action) async {
     if (_busy) return;
     setState(() => _busy = true);
@@ -93,10 +97,15 @@ class _PassPaywallState extends State<PassPaywall> {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> _buy(Future<PassPurchaseResult> Function() buy, PassStrings s) =>
+  Future<void> _buy(String what, Future<PassPurchaseResult> Function() buy, PassStrings s) =>
       _run(() async {
-        final r = await buy();
-        if (r.isError) _snack('${s.error}: ${r.message}');
+        setState(() => _buying = what);
+        try {
+          final r = await buy();
+          if (r.isError) _snack('${s.error}: ${r.message}');
+        } finally {
+          if (mounted) setState(() => _buying = null);
+        }
       });
 
   Future<void> _restore(PassStrings s) => _run(() async {
@@ -262,7 +271,8 @@ class _PassPaywallState extends State<PassPaywall> {
         priceNote: s.oneTime,
         highlighted: true,
         buttonLabel: s.buy,
-        onPressed: _busy || !state.supported ? null : () => _buy(service.buyLifetime, s),
+        status: _buying == 'lifetime' ? s.activating : null,
+        onPressed: _busy || !state.supported ? null : () => _buy('lifetime', service.buyLifetime, s),
       ),
       if (widget.showYearly && (state.yearlyPrice != null || yearlyUsd != null))
         _Card(
@@ -272,7 +282,8 @@ class _PassPaywallState extends State<PassPaywall> {
           price: state.yearlyPrice ?? PassStrings.usd(yearlyUsd!),
           priceNote: s.perYear,
           buttonLabel: s.buy,
-          onPressed: _busy || !state.supported ? null : () => _buy(service.buyYearly, s),
+          status: _buying == 'yearly' ? s.activating : null,
+          onPressed: _busy || !state.supported ? null : () => _buy('yearly', service.buyYearly, s),
         ),
       const SizedBox(height: 8),
       // The anchor only helps when the apps are worth more than the Pass;
@@ -343,7 +354,11 @@ class _Card extends StatelessWidget {
     this.onPressed,
     this.highlighted = false,
     this.owned = false,
+    this.status,
   });
+
+  /// Replaces the button with a spinner and this text while set.
+  final String? status;
 
   final String title;
   final String? subtitle;
@@ -396,6 +411,18 @@ class _Card extends StatelessWidget {
                 const SizedBox(height: 6),
                 if (owned)
                   const Icon(Icons.check_circle)
+                else if (status != null)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox.square(
+                        dimension: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(status!, style: theme.textTheme.labelMedium),
+                    ],
+                  )
                 else if (buttonLabel != null)
                   FilledButton(onPressed: onPressed, child: Text(buttonLabel!)),
               ],

@@ -22,6 +22,10 @@ class FakePassStore with PassStoreListeners implements PassStore {
   /// added to [entitledUsers].
   PassPurchaseResult nextPurchase;
 
+  /// When set, `purchase*` waits for it before granting the Pass, like a
+  /// store that is still validating the receipt.
+  Future<void>? purchaseGate;
+
   /// Users whose Pass is restorable (store transaction exists on the device).
   final Set<String> restorableUsers = <String>{};
 
@@ -48,6 +52,8 @@ class FakePassStore with PassStoreListeners implements PassStore {
   Future<PassPurchaseResult> _purchase(String what) async {
     calls.add('purchase:$what');
     final result = nextPurchase;
+    final gate = purchaseGate;
+    if (gate != null) await gate;
     if (result.isSuccess && currentUser != null) {
       entitledUsers.add(currentUser!);
       notifyEntitlement(true);
