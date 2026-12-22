@@ -135,3 +135,28 @@ func TestCheckAndApply(t *testing.T) {
 		t.Fatalf("%+v", rep)
 	}
 }
+
+func TestSDKKey(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /v2/projects/proj/apps", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"items":[
+			{"id":"ios1","type":"app_store","app_store":{"bundle_id":"com.ol1n.kaceny"}},
+			{"id":"and1","type":"play_store","play_store":{"package_name":"com.ol1n.kaceny"}}]}`))
+	})
+	mux.HandleFunc("GET /v2/projects/proj/apps/and1/public_api_keys", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte(`{"items":[
+			{"id":"k0","key":"goog_test","environment":"test"},
+			{"id":"k1","key":"goog_prod","environment":"production"}]}`))
+	})
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+	c := &Client{BaseURL: srv.URL + "/v2", SecretKey: "sk", ProjectID: "proj", HTTP: srv.Client()}
+
+	key, err := SDKKey(context.Background(), c, "play_store", "com.ol1n.kaceny")
+	if err != nil || key != "goog_prod" {
+		t.Fatalf("SDKKey = %q, %v; want the production key", key, err)
+	}
+	if _, err := SDKKey(context.Background(), c, "app_store", "com.ol1n.missing"); err == nil {
+		t.Fatal("an app missing in RevenueCat must be an error")
+	}
+}

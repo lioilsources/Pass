@@ -79,6 +79,9 @@ passctl asc products apply --app kirian     # založí chybějící
 ```
 Oba obchody najednou s klíči z checkoutu Distribution: `scripts/store-products.sh kirian` (plán),
 `scripts/store-products.sh kirian apply` (zápis).
+
+Klíče RevenueCat do GitHub secrets appek (`RC_IOS_KEY`, `RC_ANDROID_KEY`, u Archionu `REVENUECAT_*`):
+`scripts/rc-secrets.sh` (vše) nebo `scripts/rc-secrets.sh <slug>`. Bere `.env` tohoto repa a klíče nevypisuje.
 Co `apply` udělá: non-consumable `com.ol1n.pass.lifetime.<slug>` (reference name „Ol1n Pass“,
 bez Family Sharing a bez review note, API je odmítá), lokalizaci `en-US` (display name
 „Ol1n Pass“, description), dostupnost ve všech zemích a price schedule s base territory USA: zaváděcí

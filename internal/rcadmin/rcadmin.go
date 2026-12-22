@@ -178,6 +178,45 @@ func (c *Client) Apps(ctx context.Context) ([]App, error) {
 	return list[App](ctx, c, c.project("/apps"), nil)
 }
 
+// PublicAPIKey is an app's public SDK key: the key an app build carries
+// (RC_IOS_KEY / RC_ANDROID_KEY). Public by design, but still read only by
+// scripts that hand it straight to `gh secret set`.
+type PublicAPIKey struct {
+	ID          string `json:"id"`
+	Key         string `json:"key"`
+	Environment string `json:"environment"` // production | test
+}
+
+// PublicAPIKeys lists the public SDK keys of one app.
+func (c *Client) PublicAPIKeys(ctx context.Context, appID string) ([]PublicAPIKey, error) {
+	return list[PublicAPIKey](ctx, c, c.project("/apps/"+url.PathEscape(appID)+"/public_api_keys"), nil)
+}
+
+// SDKKey returns the production public SDK key of the app on store
+// (app_store or play_store) whose bundle id or package name is identifier.
+func SDKKey(ctx context.Context, c *Client, store, identifier string) (string, error) {
+	apps, err := c.Apps(ctx)
+	if err != nil {
+		return "", err
+	}
+	for _, a := range apps {
+		if a.Type != store || a.StoreIdentifier() != identifier {
+			continue
+		}
+		keys, err := c.PublicAPIKeys(ctx, a.ID)
+		if err != nil {
+			return "", err
+		}
+		for _, k := range keys {
+			if k.Environment == "" || k.Environment == "production" {
+				return k.Key, nil
+			}
+		}
+		return "", fmt.Errorf("rcadmin: %s app %s has no production public key", store, identifier)
+	}
+	return "", fmt.Errorf("rcadmin: no %s app %s in the RevenueCat project", store, identifier)
+}
+
 // Products lists all products.
 func (c *Client) Products(ctx context.Context) ([]Product, error) {
 	return list[Product](ctx, c, c.project("/products"), nil)
