@@ -39,6 +39,8 @@ const usage = `passctl — Ol1n Pass operator CLI
   passctl play intro end      --app <slug>   Google Play: raise the Pass to the full price once the introductory price is over
   passctl rc   check                         RevenueCat: products ↔ entitlement all_apps ↔ offering pass
   passctl rc   products apply                RevenueCat: create missing products, attach to all_apps
+  passctl rc   key --app <slug> --store ios|android
+                                             RevenueCat: the app's public SDK key on stdout (pipe it to gh secret set)
 
 Common flags: --catalog <path> (default catalog/apps.json), --json (catalog commands), --all (asc/play: every app),
 --yearly (asc/play products: the yearly subscription too; not on sale yet).
@@ -58,6 +60,7 @@ type common struct {
 	all         bool
 	jsonOut     bool
 	yearly      bool
+	store       string
 }
 
 func parse(args []string) (verbs []string, c common, err error) {
@@ -68,6 +71,7 @@ func parse(args []string) (verbs []string, c common, err error) {
 	fs.BoolVar(&c.all, "all", false, "every app in the catalog")
 	fs.BoolVar(&c.jsonOut, "json", false, "JSON output")
 	fs.BoolVar(&c.yearly, "yearly", false, "asc/play products: the yearly subscription too")
+	fs.StringVar(&c.store, "store", "", "rc key: ios or android")
 	// Allow flags after the verbs: split them out first.
 	var flagArgs []string
 	for i := 0; i < len(args); i++ {
@@ -257,6 +261,31 @@ func run(args []string) error {
 				len(rep.MissingApps), len(rep.MissingProducts), len(rep.Unattached), len(rep.NotInOffering))
 		}
 		fmt.Println("ok: every Pass product exists, is attached to all_apps and is in offering pass")
+		return nil
+	case "rc key":
+		a := cat.Find(c.app)
+		if a == nil {
+			return fmt.Errorf("rc key: unknown app %q (--app <slug>)", c.app)
+		}
+		store, id := "", ""
+		switch c.store {
+		case "ios":
+			store, id = "app_store", a.IOSBundleID
+		case "android":
+			store, id = "play_store", a.AndroidPackage
+		default:
+			return fmt.Errorf("rc key: --store ios|android")
+		}
+		cl, err := rcadmin.NewFromEnv()
+		if err != nil {
+			return err
+		}
+		key, err := rcadmin.SDKKey(ctx, cl, store, id)
+		if err != nil {
+			return err
+		}
+		// No newline: gh secret set stores stdin as is.
+		fmt.Print(key)
 		return nil
 	case "rc products apply":
 		cl, err := rcadmin.NewFromEnv()
