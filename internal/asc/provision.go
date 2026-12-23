@@ -18,7 +18,7 @@ const (
 	YearlyName         = "Ol1n Pass Yearly"
 	Locale             = "en-US"
 	BaseTerritory      = "USA"
-	ReviewNote         = "Ol1n Pass is a non-consumable purchased via In-App Purchase; the entitlement is shared across our own apps via our server (RevenueCat). The yearly subscription grants the same entitlement for one year. Test account: see App Review notes of the app."
+	ReviewNote         = "Ol1n Pass is a non-consumable purchased via In-App Purchase; the entitlement is shared across our own apps via our server (RevenueCat). Test account: see App Review notes of the app."
 	LifetimeDesc       = "Unlocks all premium features in every app by Ol1n"
 	YearlyDesc         = "One year of premium features in every app by Ol1n"
 	SubscriptionPeriod = "ONE_YEAR"

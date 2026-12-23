@@ -29,6 +29,12 @@ const (
 	YearlyName   = "Ol1n Pass Yearly"
 	LifetimeDesc = "Unlocks all premium features in every app by Ol1n, including apps released later. Current list: olin.now/pass"
 	YearlyDesc   = "One year of all premium features in every app by Ol1n, including apps released later. Current list: olin.now/pass"
+	// Play refuses a product without a listing in the app's default language;
+	// most Ol1n apps default to English, some to Czech, so both are sent.
+	LanguageCS     = "cs-CZ"
+	LifetimeDescCS = "Odemkne všechny prémiové funkce ve všech appkách od Ol1n, i v těch, které teprve vyjdou. Aktuální seznam: olin.now/pass"
+	YearlyNameCS   = "Ol1n Pass na rok"
+	YearlyDescCS   = "Rok všech prémiových funkcí ve všech appkách od Ol1n, i v těch, které teprve vyjdou. Aktuální seznam: olin.now/pass"
 	// Google asks for an explicit EUR price for the "other regions" bucket; we
 	// derive it from USD at a fixed, rounded rate so the plan stays deterministic.
 	// Adjust in Play Console if the rate drifts a lot.
@@ -81,6 +87,7 @@ func lifetimeProduct(pkg, sku string) *androidpublisher.OneTimeProduct {
 		ProductId:   sku,
 		Listings: []*androidpublisher.OneTimeProductListing{
 			{LanguageCode: Language, Title: LifetimeName, Description: LifetimeDesc},
+			{LanguageCode: LanguageCS, Title: LifetimeName, Description: LifetimeDescCS},
 		},
 		PurchaseOptions: []*androidpublisher.OneTimeProductPurchaseOption{{
 			PurchaseOptionId: BuyOption,
@@ -249,6 +256,7 @@ func YearlySubscription(pkg string, pass catalog.Pass) *androidpublisher.Subscri
 		ProductId:   catalog.AndroidYearlySKU,
 		Listings: []*androidpublisher.SubscriptionListing{
 			{LanguageCode: Language, Title: YearlyName, Description: YearlyDesc},
+			{LanguageCode: LanguageCS, Title: YearlyNameCS, Description: YearlyDescCS},
 		},
 		BasePlans: []*androidpublisher.BasePlan{{
 			BasePlanId: pass.AndroidYearlyBasePlan,
