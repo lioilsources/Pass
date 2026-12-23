@@ -331,3 +331,15 @@ func TestSyncIntro(t *testing.T) {
 		t.Fatalf("full price lowered: %v, writes %d", err, f.writes)
 	}
 }
+
+// Play refuses a product without a listing in the app's default language,
+// which is Czech for some Ol1n apps.
+func TestListingsCoverEnglishAndCzech(t *testing.T) {
+	langs := map[string]bool{}
+	for _, l := range lifetimeProduct("com.ol1n.x", "pass_lifetime").Listings {
+		langs[l.LanguageCode] = true
+	}
+	if !langs["en-US"] || !langs["cs-CZ"] {
+		t.Fatalf("lifetime listings = %v, want en-US and cs-CZ", langs)
+	}
+}
