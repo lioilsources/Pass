@@ -455,7 +455,7 @@
         }
       ],
       "kids": false,
-      "pass_since": null,
+      "pass_since": "2.10.8",
       "notes": "Store state 2026-12-17. 14 skins approved in ASC; 7 more skins and skins_all tiers still missing metadata in ASC."
     },
     {

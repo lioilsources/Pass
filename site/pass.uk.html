@@ -21,7 +21,7 @@
   </div>
 
   <div class="pass-cta">
-    <a class="dl-btn" href="index.html">Виберіть застосунок і купіть Pass у ньому</a>
+    <a class="dl-btn" href="#apps">Виберіть застосунок і купіть Pass у ньому</a>
     <a class="dl-btn secondary" href="https://github.com/lioilsources/Pass">Як це влаштовано всередині</a>
   </div>
 </header>
@@ -58,7 +58,7 @@
   </div>
 </section>
 
-<section>
+<section id="apps">
   <h2>Застосунки в Pass</h2>
   <div class="pass-apps" data-src="pass.json"></div>
   <noscript><p class="pass-apps-note">Актуальний список застосунків і загальна вартість — у файлі <a href="pass.json">pass.json</a>. Зараз у ньому 14 застосунків, серед них Archion (пакети, $22.77), Lexify (колоди, $21.78), Mirror Booth (фільтри, $14.85) і Kirian (скіни, $13.86).</p></noscript>
@@ -69,32 +69,6 @@
   <span class="pass-i18n" data-key="playstore" hidden>Google Play</span>
   <span class="pass-i18n" data-key="nothing" hidden>поки що без одноразових розблокувань</span>
   <span class="pass-i18n" data-key="error" hidden>Не вдалося завантажити список. Спробуйте ще раз.</span>
-</section>
-
-<section>
-  <h2>Назавжди або на рік</h2>
-  <div class="pass-yearly">
-    <div class="pass-plan main">
-      <b>Ol1n Pass</b>
-      <p class="price">$49.99</p>
-      <p class="per">один раз, назавжди</p>
-      <ul>
-        <li>Усі застосунки, нинішні й майбутні.</li>
-        <li>«Сімейний доступ» в App Store.</li>
-        <li>Без продовжень і нагадувань.</li>
-      </ul>
-    </div>
-    <div class="pass-plan">
-      <b>Ol1n Pass Yearly</b>
-      <p class="price">$14.99</p>
-      <p class="per">на рік, скасувати можна будь-коли</p>
-      <ul>
-        <li>Ті самі права, що й у довічного, поки діє підписка.</li>
-        <li>Щоб спробувати, перш ніж вирішити щодо «назавжди».</li>
-        <li>Керування у вашому обліковому записі App Store / Google Play.</li>
-      </ul>
-    </div>
-  </div>
 </section>
 
 <section class="pass-faq">
@@ -122,7 +96,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   fetch(box.getAttribute('data-src'), { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (cat) {
     var total = 0;
-    cat.apps.forEach(function (a) {
+    cat.apps.slice().sort(function (x, y) { return (y.pass_since ? 1 : 0) - (x.pass_since ? 1 : 0); }).forEach(function (a) {
       var card = el('article', 'pass-app' + (a.pass_since ? '' : ' pending'));
       var head = el('div', 'head');
       head.appendChild(el('h3', null, a.name));
@@ -137,10 +111,12 @@
       box.appendChild(card);
     });
     var tot = document.querySelector('[data-total]'); if (tot) tot.textContent = usd(total);
-    var intro = cat.pass && cat.pass.intro, note = document.querySelector('[data-intro]'); if (intro && note && new Date() < new Date(intro.ends + 'T24:00:00')) note.hidden = false;
-    var pr = document.querySelector('[data-price]'); if (pr && cat.pass && cat.pass.lifetime_usd) pr.textContent = usd(cat.pass.lifetime_usd);
+    var intro = cat.pass && cat.pass.intro, live = intro && new Date() < new Date(intro.ends + 'T24:00:00');
+    var note = document.querySelector('[data-intro]'); if (live && note) note.hidden = false;
+    var price = cat.pass && (live && intro.price_usd ? intro.price_usd : cat.pass.lifetime_usd);
+    var pr = document.querySelector('[data-price]'); if (pr && price) pr.textContent = usd(price);
     // Show the value comparison only once the apps are worth more than the Pass.
-    var box2 = document.querySelector('.pass-value'); if (box2 && cat.pass && total > cat.pass.lifetime_usd) box2.hidden = false;
+    var box2 = document.querySelector('.pass-value'); if (box2 && price && total > price) box2.hidden = false;
   }).catch(function () { box.appendChild(el('p', 'pass-apps-note', t.error)); });
 })();
 </script>
@@ -157,8 +133,7 @@
   "description": "Одноразова покупка, що відкриває всі преміум-функції в усіх застосунках Ol1n в App Store і Google Play, зокрема в тих, що ще не вийшли.",
   "brand": { "@type": "Brand", "name": "Ol1n" },
   "offers": [
-    { "@type": "Offer", "name": "Ol1n Pass", "price": "49.99", "priceCurrency": "USD", "url": "https://olin.now/pass" },
-    { "@type": "Offer", "name": "Ol1n Pass Yearly", "price": "14.99", "priceCurrency": "USD", "url": "https://olin.now/pass" }
+    { "@type": "Offer", "name": "Ol1n Pass", "price": "49.99", "priceCurrency": "USD", "url": "https://olin.now/pass" }
   ]
 }
 </script>

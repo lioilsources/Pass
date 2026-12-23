@@ -21,7 +21,7 @@
   </div>
 
   <div class="pass-cta">
-    <a class="dl-btn" href="index.html">アプリを選んで、その中でPassを購入</a>
+    <a class="dl-btn" href="#apps">アプリを選んで、その中でPassを購入</a>
     <a class="dl-btn secondary" href="https://github.com/lioilsources/Pass">技術的なしくみ</a>
   </div>
 </header>
@@ -58,7 +58,7 @@
   </div>
 </section>
 
-<section>
+<section id="apps">
   <h2>Pass対応アプリ</h2>
   <div class="pass-apps" data-src="pass.json"></div>
   <noscript><p class="pass-apps-note">最新のアプリ一覧と合計価値は<a href="pass.json">pass.json</a>にあります。現在14本のアプリが掲載されており、Archion（パック、$22.77）、Lexify（デッキ、$21.78）、Mirror Booth（フィルター、$14.85）、Kirian（スキン、$13.86）などがあります。</p></noscript>
@@ -69,32 +69,6 @@
   <span class="pass-i18n" data-key="playstore" hidden>Google Play</span>
   <span class="pass-i18n" data-key="nothing" hidden>買い切りアイテムはまだありません</span>
   <span class="pass-i18n" data-key="error" hidden>リストを読み込めませんでした。もう一度お試しください。</span>
-</section>
-
-<section>
-  <h2>ずっと使うか、1年だけか</h2>
-  <div class="pass-yearly">
-    <div class="pass-plan main">
-      <b>Ol1n Pass</b>
-      <p class="price">$49.99</p>
-      <p class="per">1回払い、ずっと有効</p>
-      <ul>
-        <li>現在と今後のすべてのアプリ。</li>
-        <li>App Storeでのファミリー共有。</li>
-        <li>更新も通知もなし。</li>
-      </ul>
-    </div>
-    <div class="pass-plan">
-      <b>Ol1n Pass Yearly</b>
-      <p class="price">$14.99</p>
-      <p class="per">年額、いつでも解約可能</p>
-      <ul>
-        <li>サブスクリプション期間中は買い切り版と同じ内容。</li>
-        <li>ずっと使うか決める前のお試しに。</li>
-        <li>App Store / Google Playのアカウントで管理できます。</li>
-      </ul>
-    </div>
-  </div>
 </section>
 
 <section class="pass-faq">
@@ -122,7 +96,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   fetch(box.getAttribute('data-src'), { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (cat) {
     var total = 0;
-    cat.apps.forEach(function (a) {
+    cat.apps.slice().sort(function (x, y) { return (y.pass_since ? 1 : 0) - (x.pass_since ? 1 : 0); }).forEach(function (a) {
       var card = el('article', 'pass-app' + (a.pass_since ? '' : ' pending'));
       var head = el('div', 'head');
       head.appendChild(el('h3', null, a.name));
@@ -137,10 +111,12 @@
       box.appendChild(card);
     });
     var tot = document.querySelector('[data-total]'); if (tot) tot.textContent = usd(total);
-    var intro = cat.pass && cat.pass.intro, note = document.querySelector('[data-intro]'); if (intro && note && new Date() < new Date(intro.ends + 'T24:00:00')) note.hidden = false;
-    var pr = document.querySelector('[data-price]'); if (pr && cat.pass && cat.pass.lifetime_usd) pr.textContent = usd(cat.pass.lifetime_usd);
+    var intro = cat.pass && cat.pass.intro, live = intro && new Date() < new Date(intro.ends + 'T24:00:00');
+    var note = document.querySelector('[data-intro]'); if (live && note) note.hidden = false;
+    var price = cat.pass && (live && intro.price_usd ? intro.price_usd : cat.pass.lifetime_usd);
+    var pr = document.querySelector('[data-price]'); if (pr && price) pr.textContent = usd(price);
     // Show the value comparison only once the apps are worth more than the Pass.
-    var box2 = document.querySelector('.pass-value'); if (box2 && cat.pass && total > cat.pass.lifetime_usd) box2.hidden = false;
+    var box2 = document.querySelector('.pass-value'); if (box2 && price && total > price) box2.hidden = false;
   }).catch(function () { box.appendChild(el('p', 'pass-apps-note', t.error)); });
 })();
 </script>
@@ -157,8 +133,7 @@
   "description": "1回の購入で、App StoreとGoogle Play上のOl1nのすべてのアプリのプレミアム機能を解放します。まだリリースされていないアプリも含みます。",
   "brand": { "@type": "Brand", "name": "Ol1n" },
   "offers": [
-    { "@type": "Offer", "name": "Ol1n Pass", "price": "49.99", "priceCurrency": "USD", "url": "https://olin.now/pass" },
-    { "@type": "Offer", "name": "Ol1n Pass Yearly", "price": "14.99", "priceCurrency": "USD", "url": "https://olin.now/pass" }
+    { "@type": "Offer", "name": "Ol1n Pass", "price": "49.99", "priceCurrency": "USD", "url": "https://olin.now/pass" }
   ]
 }
 </script>
