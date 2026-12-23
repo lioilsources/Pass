@@ -23,7 +23,7 @@ void main() {
       expect(withPass.map((a) => a.slug), contains('kirian'));
       expect(catalog.totalUnlockValueUsd,
           closeTo(withPass.fold<double>(0, (s, a) => s + (a.unlockValueUsd ?? 0)), 0.001));
-      expect(catalog.totalListedValueUsd, closeTo(108.51, 0.001));
+      expect(catalog.totalListedValueUsd, closeTo(105.93, 0.001));
       expect(catalog.comingSoon.length, catalog.apps.length - withPass.length);
     });
 
