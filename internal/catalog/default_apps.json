@@ -526,22 +526,6 @@
       "notes": "Store state 2026-12-17. 4 skin packs approved in ASC (excl. skins_all_packs); Play has no IAP yet."
     },
     {
-      "slug": "poetrystream",
-      "name": "Poesie Simona Clinae",
-      "ios_bundle_id": "com.ol1n.PoetryStreamSC",
-      "android_package": "com.ab.PoetryStreamSC",
-      "appstore_id": "6767237393",
-      "appstore_url": "https://apps.apple.com/app/id6767237393",
-      "playstore_url": "https://play.google.com/store/apps/details?id=com.ab.PoetryStreamSC",
-      "unlock_value_usd": 2.58,
-      "unlocks": [
-        "2 poetry collections"
-      ],
-      "kids": false,
-      "pass_since": null,
-      "notes": "Store state 2026-12-17. 2 collections at the 1.29 USD tier (CZK 29 in ASC, USD 1.29 on Play), not the standard 0.99."
-    },
-    {
       "slug": "storyteller",
       "name": "Pohádkomat",
       "ios_bundle_id": "com.ol1n.storyteller",

@@ -21,13 +21,17 @@ orbitrontactics     OrbitronTactics      ios     REVENUECAT_APPLE_KEY
 orbitrontactics     OrbitronTactics      android REVENUECAT_GOOGLE_KEY
 lexify              DuolingoCards        ios     RC_IOS_KEY
 lexify              DuolingoCards        android RC_ANDROID_KEY
+kaceny              Kaceny               ios     RC_IOS_KEY
 kaceny              Kaceny               android RC_ANDROID_KEY
+handwrittenstickers HandWrittenStickers  ios     RC_IOS_KEY
 handwrittenstickers HandWrittenStickers  android RC_ANDROID_KEY
 webtoon             Webtoon              ios     RC_IOS_KEY
 webtoon             Webtoon              android RC_ANDROID_KEY
 storyteller         storyteller          ios     RC_IOS_KEY
 storyteller         storyteller          android RC_ANDROID_KEY
+papanek             Papanek              ios     RC_IOS_KEY
 papanek             Papanek              android RC_ANDROID_KEY
+behanek             behanek              ios     RC_IOS_KEY
 behanek             behanek              android RC_ANDROID_KEY
 '
 
