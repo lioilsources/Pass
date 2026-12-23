@@ -16,12 +16,15 @@ void main() {
       expect(catalog.pass.catalogUrl.toString(), 'https://olin.now/pass.json');
       expect(catalog.apps.map((a) => a.slug), contains('kirian'));
 
-      // Nothing is wired in yet, so "value today" is 0 and the listed value
-      // is every app with approved one-time IAPs (`passctl asc iaps`).
-      expect(catalog.appsWithPass, isEmpty);
-      expect(catalog.totalUnlockValueUsd, 0);
+      // "Value today" counts only apps that already ship the Pass
+      // (pass_since set); the listed value is every app with approved
+      // one-time IAPs (`passctl asc iaps`).
+      final withPass = catalog.appsWithPass.toList();
+      expect(withPass.map((a) => a.slug), contains('kirian'));
+      expect(catalog.totalUnlockValueUsd,
+          closeTo(withPass.fold<double>(0, (s, a) => s + (a.unlockValueUsd ?? 0)), 0.001));
       expect(catalog.totalListedValueUsd, closeTo(108.51, 0.001));
-      expect(catalog.comingSoon.length, catalog.apps.length);
+      expect(catalog.comingSoon.length, catalog.apps.length - withPass.length);
     });
 
     test('value today counts only apps with pass_since', () {

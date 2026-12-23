@@ -21,7 +21,7 @@
   </div>
 
   <div class="pass-cta">
-    <a class="dl-btn" href="index.html">Elige una app y compra el Pass dentro</a>
+    <a class="dl-btn" href="#apps">Elige una app y compra el Pass dentro</a>
     <a class="dl-btn secondary" href="https://github.com/lioilsources/Pass">Cómo funciona por dentro</a>
   </div>
 </header>
@@ -58,7 +58,7 @@
   </div>
 </section>
 
-<section>
+<section id="apps">
   <h2>Apps en el Pass</h2>
   <div class="pass-apps" data-src="pass.json"></div>
   <noscript><p class="pass-apps-note">La lista actual de apps y el valor total están en <a href="pass.json">pass.json</a>. Hoy incluye 14 apps, entre ellas Archion (paquetes, 22,77 USD), Lexify (mazos, 21,78 USD), Mirror Booth (filtros, 14,85 USD) y Kirian (skins, 13,86 USD).</p></noscript>
@@ -69,32 +69,6 @@
   <span class="pass-i18n" data-key="playstore" hidden>Google Play</span>
   <span class="pass-i18n" data-key="nothing" hidden>aún sin desbloqueos de pago único</span>
   <span class="pass-i18n" data-key="error" hidden>No se pudo cargar la lista. Inténtalo de nuevo.</span>
-</section>
-
-<section>
-  <h2>Para siempre o por un año</h2>
-  <div class="pass-yearly">
-    <div class="pass-plan main">
-      <b>Ol1n Pass</b>
-      <p class="price">$49.99</p>
-      <p class="per">un solo pago, para siempre</p>
-      <ul>
-        <li>Todas las apps, actuales y futuras.</li>
-        <li>En familia en el App Store.</li>
-        <li>Sin renovaciones ni recordatorios.</li>
-      </ul>
-    </div>
-    <div class="pass-plan">
-      <b>Ol1n Pass Yearly</b>
-      <p class="price">$14.99</p>
-      <p class="per">al año, cancela cuando quieras</p>
-      <ul>
-        <li>Lo mismo que el Pass para siempre mientras dure la suscripción.</li>
-        <li>Para probarlo antes de decidirte por el de siempre.</li>
-        <li>Se gestiona en tu cuenta del App Store o de Google Play.</li>
-      </ul>
-    </div>
-  </div>
 </section>
 
 <section class="pass-faq">
@@ -122,7 +96,7 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   fetch(box.getAttribute('data-src'), { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (cat) {
     var total = 0;
-    cat.apps.forEach(function (a) {
+    cat.apps.slice().sort(function (x, y) { return (y.pass_since ? 1 : 0) - (x.pass_since ? 1 : 0); }).forEach(function (a) {
       var card = el('article', 'pass-app' + (a.pass_since ? '' : ' pending'));
       var head = el('div', 'head');
       head.appendChild(el('h3', null, a.name));
@@ -137,10 +111,12 @@
       box.appendChild(card);
     });
     var tot = document.querySelector('[data-total]'); if (tot) tot.textContent = usd(total);
-    var intro = cat.pass && cat.pass.intro, note = document.querySelector('[data-intro]'); if (intro && note && new Date() < new Date(intro.ends + 'T24:00:00')) note.hidden = false;
-    var pr = document.querySelector('[data-price]'); if (pr && cat.pass && cat.pass.lifetime_usd) pr.textContent = usd(cat.pass.lifetime_usd);
+    var intro = cat.pass && cat.pass.intro, live = intro && new Date() < new Date(intro.ends + 'T24:00:00');
+    var note = document.querySelector('[data-intro]'); if (live && note) note.hidden = false;
+    var price = cat.pass && (live && intro.price_usd ? intro.price_usd : cat.pass.lifetime_usd);
+    var pr = document.querySelector('[data-price]'); if (pr && price) pr.textContent = usd(price);
     // Show the value comparison only once the apps are worth more than the Pass.
-    var box2 = document.querySelector('.pass-value'); if (box2 && cat.pass && total > cat.pass.lifetime_usd) box2.hidden = false;
+    var box2 = document.querySelector('.pass-value'); if (box2 && price && total > price) box2.hidden = false;
   }).catch(function () { box.appendChild(el('p', 'pass-apps-note', t.error)); });
 })();
 </script>
@@ -157,8 +133,7 @@
   "description": "Una compra única que desbloquea todas las funciones premium de todas las apps de Ol1n en el App Store y Google Play, incluidas las apps que aún no han salido.",
   "brand": { "@type": "Brand", "name": "Ol1n" },
   "offers": [
-    { "@type": "Offer", "name": "Ol1n Pass", "price": "49.99", "priceCurrency": "USD", "url": "https://olin.now/pass" },
-    { "@type": "Offer", "name": "Ol1n Pass Yearly", "price": "14.99", "priceCurrency": "USD", "url": "https://olin.now/pass" }
+    { "@type": "Offer", "name": "Ol1n Pass", "price": "49.99", "priceCurrency": "USD", "url": "https://olin.now/pass" }
   ]
 }
 </script>
