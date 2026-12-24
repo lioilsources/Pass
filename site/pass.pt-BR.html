@@ -1,6 +1,6 @@
 <!-- title: Ol1n Pass: uma compra, todos os apps | olin.now -->
 <!-- description: O Ol1n Pass desbloqueia todos os recursos premium de todos os apps da Ol1n por US$ 49,99, uma única vez, inclusive apps que ainda não foram lançados. O valor cresce, o preço não. -->
-<div class="pass">
+<div class="pass" data-locale="pt-BR" data-region="BR">
 
 <nav class="pass-top" aria-label="Navegação">
   <a class="home" href="index.html">olin.now</a>
@@ -10,8 +10,8 @@
 <header class="pass-hero">
   <p class="pass-kicker">Ol1n Pass</p>
   <h1>Uma compra. Todos os apps. Para sempre.</h1>
+  <p class="pass-lead pass-intro" data-intro>Preço de lançamento até 31 de janeiro de 2027: US$ 19,99, no Brasil R$ 99,99. Depois, US$ 49,99.</p>
   <p class="pass-lead">O Ol1n Pass desbloqueia todos os recursos premium de todos os meus apps na App Store e no Google Play, inclusive dos que ainda não foram lançados. Custa US$ 49,99, uma única vez. Mais apps estão a caminho, e cada um entra no Pass sem custo extra.</p>
-  <p class="pass-lead" data-intro hidden>Preço de lançamento até 31 de janeiro de 2027: US$ 19,99, no Brasil R$ 99,99. Depois, US$ 49,99.</p>
 
   <div class="pass-value" aria-live="polite" hidden>
     <div><span class="lbl">Valor de todos os desbloqueios hoje</span><span class="num" data-total>—</span></div>
@@ -92,13 +92,17 @@
   if (!box || !window.fetch) return;
   var t = {};
   document.querySelectorAll('.pass-i18n').forEach(function (s) { t[s.getAttribute('data-key')] = s.textContent; });
-  function usd(n) { return '$' + (Math.round(n * 100) / 100).toString().replace(/\.0+$/, ''); }
+  var root = document.querySelector('.pass'), locale = root.getAttribute('data-locale') || 'en-US', region = root.getAttribute('data-region');
+  function money(n, cur) { try { return new Intl.NumberFormat(locale, { style: 'currency', currency: cur, minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n); } catch (e) { return n + ' ' + cur; } }
+  function usd(n) { return money(Math.round(n * 100) / 100, 'USD'); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   fetch(box.getAttribute('data-src'), { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (cat) {
     var total = 0;
     cat.apps.slice().sort(function (x, y) { return (y.pass_since ? 1 : 0) - (x.pass_since ? 1 : 0); }).forEach(function (a) {
       var card = el('article', 'pass-app' + (a.pass_since ? '' : ' pending'));
       var head = el('div', 'head');
+      var ic = el('img', 'icon'); ic.src = 'icons/' + a.slug + '.png'; ic.alt = ''; ic.loading = 'lazy'; ic.onerror = function () { this.remove(); };
+      head.appendChild(ic);
       head.appendChild(el('h3', null, a.name));
       if (a.unlock_value_usd != null) { head.appendChild(el('span', 'val', usd(a.unlock_value_usd))); if (a.pass_since) { total += a.unlock_value_usd; } }
       card.appendChild(head);
@@ -112,9 +116,11 @@
     });
     var tot = document.querySelector('[data-total]'); if (tot) tot.textContent = usd(total);
     var intro = cat.pass && cat.pass.intro, live = intro && new Date() < new Date(intro.ends + 'T24:00:00');
-    var note = document.querySelector('[data-intro]'); if (live && note) note.hidden = false;
+    var note = document.querySelector('[data-intro]'); if (note) note.hidden = !live;
     var price = cat.pass && (live && intro.price_usd ? intro.price_usd : cat.pass.lifetime_usd);
-    var pr = document.querySelector('[data-price]'); if (pr && price) pr.textContent = usd(price);
+    // Show the Pass in the visitor's store currency where the catalog has a regional price.
+    var reg = live && region && (intro.regional || []).filter(function (x) { return x.region === region; })[0];
+    var pr = document.querySelector('[data-price]'); if (pr && price) pr.textContent = reg ? money(reg.amount, reg.currency) : usd(price);
     // Show the value comparison only once the apps are worth more than the Pass.
     var box2 = document.querySelector('.pass-value'); if (box2 && price && total > price) box2.hidden = false;
   }).catch(function () { box.appendChild(el('p', 'pass-apps-note', t.error)); });
