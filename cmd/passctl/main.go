@@ -12,10 +12,13 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -33,6 +36,8 @@ const usage = `passctl — Ol1n Pass operator CLI
   passctl asc  products apply --app <slug>   App Store Connect: create the missing IAP
   passctl asc  iaps --app <slug>             App Store Connect: list existing IAPs and their US prices (read-only; --json: apps.json products shape)
   passctl asc  intro sync     --app <slug>   App Store Connect: replace the price schedule with the catalog's introductory prices
+  passctl asc  review-screenshot --app <slug>
+                                             App Store Connect: upload store/review/<slug>.png as the Pass review screenshot (keeps an accepted one)
   passctl play products plan  --app <slug>   Google Play: what apply would create (no network)
   passctl play products apply --app <slug>   Google Play: create the missing one-time product
   passctl play intro sync     --app <slug>   Google Play: put the regional introductory prices on the catalog amounts
@@ -175,6 +180,38 @@ func run(args []string) error {
 			return err
 		}
 		return forApps(cat, c, func(a catalog.App) error { return asc.SyncIntro(ctx, asc.Live{C: cl}, a, pass, os.Stdout) })
+
+	case "asc review-screenshot":
+		cl, err := asc.NewFromEnv()
+		if err != nil {
+			return err
+		}
+		live := asc.Live{C: cl}
+		return forApps(cat, c, func(a catalog.App) error {
+			file := filepath.Join("store", "review", a.Slug+".png")
+			png, err := os.ReadFile(file)
+			if errors.Is(err, fs.ErrNotExist) {
+				fmt.Printf("== %s: no %s, skipped\n", a.Slug, file)
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			appID, err := live.FindApp(ctx, a.IOSBundleID)
+			if err != nil {
+				return err
+			}
+			iap, err := live.FindIAP(ctx, appID, catalog.ProductIDsFor(a.Slug).IOSLifetime)
+			if err != nil {
+				return fmt.Errorf("%s: Pass product: %w", a.Slug, err)
+			}
+			state, err := live.UploadReviewScreenshot(ctx, iap.ID, file, png)
+			if err != nil {
+				return fmt.Errorf("%s: %w", a.Slug, err)
+			}
+			fmt.Printf("== %s: review screenshot %s\n", a.Slug, state)
+			return nil
+		})
 
 	case "asc iaps":
 		cl, err := asc.NewFromEnv()
