@@ -88,8 +88,10 @@ strong { color: var(--text-strong); font-weight: 600; }
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
 }
 .pass-app:hover { background: var(--card-hover); }
-.pass-app .head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.pass-app .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .pass-app h3 { margin: 0; font-size: 18px; color: var(--text-strong); }
+.pass-app .head .icon { width: 48px; height: 48px; border-radius: 11px; flex: none; align-self: center; }
+.pass-app .head h3 { flex: 1; }
 .pass-app .val { font-weight: 700; color: var(--accent); white-space: nowrap; }
 .pass-app .what { margin: 0; color: var(--text); font-size: 15px; line-height: 1.5; }
 .pass-app .soon { font-size: 13px; color: var(--text-dim); }
@@ -117,3 +119,5 @@ strong { color: var(--text-strong); font-weight: 600; }
   .pass-hero { padding-top: 40px; }
   .pass-value .num { font-size: 28px; }
 }
+
+.pass-intro { font-size: 1.15em; font-weight: 700; color: var(--accent); }
