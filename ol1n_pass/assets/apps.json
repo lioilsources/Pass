@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-19",
+  "updated": "2026-12-28",
   "entitlement": "all_apps",
   "pass": {
     "name": "Ol1n Pass",
@@ -81,8 +81,60 @@
         "3 unit packs (Ace, Phantom, Striker)"
       ],
       "kids": false,
-      "pass_since": null,
-      "notes": "Store state 2026-12-17. 23 single packs approved in ASC (excl. pack.all and Commander Edition); no IAP on Google Play yet."
+      "pass_since": "1.1.0",
+      "notes": "Store state 2026-12-28. Pass live (iOS IAP approved, release 1.1.0). 23 single packs approved in ASC (excl. pack.all and Commander Edition); no IAP on Google Play yet.",
+      "extras": {
+        "en": [
+          "Olympus × Titans",
+          "Samurai × Yōkai",
+          "Hussites × Crusaders",
+          "Asgard × Ragnarök",
+          "Bogatyrs × Koschei",
+          "Round Table × Morgana",
+          "Dwarves × Dragons",
+          "Egypt × Assyria",
+          "Elves × Goblins",
+          "Horus × Seth",
+          "Living × Undead",
+          "Vampires × Werewolves",
+          "White Magic × Black Magic",
+          "Solar Crusade",
+          "Neon Runners",
+          "Crystal Choir",
+          "Ronin Blades",
+          "Atomic Age",
+          "Abyssal Tide",
+          "Ace",
+          "Phantom",
+          "Striker",
+          "Retro Arcade music"
+        ],
+        "cs": [
+          "Olymp × Titáni",
+          "Samurajové × Yōkai",
+          "Husité × Křižáci",
+          "Ásgard × Ragnarök",
+          "Bohatýři × Kostěj",
+          "Kulatý stůl × Morgana",
+          "Trpaslíci × Draci",
+          "Egypt × Asýrie",
+          "Elfové × Skřeti",
+          "Hórus × Seth",
+          "Živí × Nemrtví",
+          "Upíři × Vlkodlaci",
+          "Bílá magie × Černá magie",
+          "Sluneční výprava",
+          "Neonoví běžci",
+          "Křišťálový chór",
+          "Čepele róninů",
+          "Atomový věk",
+          "Příliv hlubin",
+          "Eso",
+          "Fantom",
+          "Útočník",
+          "Hudba Retro Arcade"
+        ]
+      }
     },
     {
       "slug": "lexify",
@@ -92,13 +144,57 @@
       "appstore_id": "6784602743",
       "appstore_url": "https://apps.apple.com/app/id6784602743",
       "playstore_url": "https://play.google.com/store/apps/details?id=com.ab.duolingoCards",
-      "unlock_value_usd": 21.78,
+      "unlock_value_usd": 18.81,
       "unlocks": [
-        "22 flashcard decks"
+        "19 flashcard decks"
       ],
       "kids": false,
-      "pass_since": null,
-      "notes": "Store state 2026-12-17. 22 deck IAPs approved in ASC and active on Play (excl. decks_all tiers)."
+      "pass_since": "2.5.0",
+      "notes": "Store state 2026-12-28. Pass live (iOS IAP approved, release 2.5.0). 19 paid decks (ASC approved, 2026-12-28; 4 decks are free) (excl. decks_all tiers).",
+      "extras": {
+        "en": [
+          "Birds",
+          "Farm Animals",
+          "Insects",
+          "Reptiles and Amphibians",
+          "Marine Animals",
+          "Wild Animals",
+          "Parts of the Body",
+          "Construction Machines",
+          "Emotions",
+          "Dinosaurs",
+          "Fruit",
+          "Vegetables",
+          "Iconic Cars",
+          "Weather",
+          "Space",
+          "Toys",
+          "Transport",
+          "Musical Instruments",
+          "Ships and Boats"
+        ],
+        "cs": [
+          "Ptáci",
+          "Hospodářská zvířata",
+          "Hmyz",
+          "Plazi a obojživelníci",
+          "Mořská zvířata",
+          "Divoká zvířata",
+          "Části těla",
+          "Bagry a stavební stroje",
+          "Emoce",
+          "Dinosauři",
+          "Ovoce",
+          "Zelenina",
+          "Slavná auta",
+          "Počasí",
+          "Vesmír",
+          "Hračky",
+          "Doprava",
+          "Hudební nástroje",
+          "Lodě a čluny"
+        ]
+      }
     },
     {
       "slug": "mirrorbooth",
@@ -256,7 +352,44 @@
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Store state 2026-12-17. 15 collection unlocks (excl. all_unlock tiers and the two legacy consumables)."
+      "notes": "Store state 2026-12-28. 2.6.0 with the Pass waiting for review. 15 collection unlocks (excl. all_unlock tiers and the two legacy consumables).",
+      "pass_in_review": "2.6.0",
+      "extras": {
+        "en": [
+          "Art",
+          "Fantasy",
+          "Mosaic",
+          "Halftone",
+          "Sketch",
+          "Optics",
+          "Kaleido",
+          "Tiles",
+          "Glitch",
+          "VHS",
+          "Face",
+          "Layers",
+          "Paint",
+          "Color",
+          "Light"
+        ],
+        "cs": [
+          "Umění",
+          "Fantasy",
+          "Mozaika",
+          "Rastr",
+          "Skica",
+          "Optika",
+          "Kaleido",
+          "Dlaždice",
+          "Glitch",
+          "VHS",
+          "Tvář",
+          "Vrstvy",
+          "Malba",
+          "Barvy",
+          "Světlo"
+        ]
+      }
     },
     {
       "slug": "kirian",
@@ -456,23 +589,55 @@
       ],
       "kids": false,
       "pass_since": "2.10.8",
-      "notes": "Store state 2026-12-17. 14 skins approved in ASC; 7 more skins and skins_all tiers still missing metadata in ASC."
+      "notes": "Store state 2026-12-17. 14 skins approved in ASC; 7 more skins and skins_all tiers still missing metadata in ASC.",
+      "extras": {
+        "en": [
+          "16-Bit Laser",
+          "8-Bit Canyon",
+          "Biomech Cruiser",
+          "Chrome Fleet",
+          "Dual-Polarity",
+          "Flat Polygon",
+          "Monochrome Invader",
+          "Neon Tube",
+          "Neon Voxel",
+          "Pocket Mono",
+          "Retro PC Pixel",
+          "Sepia Dogfight",
+          "Vector Wireframe",
+          "Wasteland Pixel"
+        ]
+      }
     },
     {
       "slug": "kaceny",
       "name": "Kačeny",
       "ios_bundle_id": "com.ol1n.kaceny",
       "android_package": "com.ol1n.kaceny",
-      "appstore_id": null,
-      "appstore_url": null,
+      "appstore_id": "6831980269",
+      "appstore_url": "https://apps.apple.com/app/id6831980269",
       "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.kaceny",
       "unlock_value_usd": 9.9,
       "unlocks": [
         "10 duck packs"
       ],
       "kids": false,
-      "pass_since": null,
-      "notes": "Store state 2026-12-17. 10 packs active on Play (excl. pack.all); App Store release rejected (1.0.2), IAPs ready to submit."
+      "pass_since": "1.1.0",
+      "notes": "Store state 2026-12-28. Pass live in 1.1.0 (iOS IAP approved). 10 packs active on Play; iOS packs ready to submit.",
+      "extras": {
+        "en": [
+          "Art gallery",
+          "Cute",
+          "Fantasy & sci-fi",
+          "Holidays & seasons",
+          "Luxury",
+          "Materials",
+          "Nature & realism",
+          "Neon & night",
+          "Retro arcade",
+          "World folk art"
+        ]
+      }
     },
     {
       "slug": "handwrittenstickers",
@@ -489,7 +654,20 @@
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Store state 2026-12-17. 8 unlocks active on Play (excl. pack.all); not on the App Store yet."
+      "notes": "Store state 2026-12-28. iOS 1.1.0 (first App Store release, with the Pass) waiting for review. 8 unlocks active on Play (excl. pack.all).",
+      "pass_in_review": "1.1.0",
+      "extras": {
+        "en": [
+          "Calligraphy",
+          "Clay emoji",
+          "For kids",
+          "Handwriting",
+          "Marker emoji",
+          "Materials",
+          "Posters & signs",
+          "Your presets"
+        ]
+      }
     },
     {
       "slug": "webtoon",
@@ -507,7 +685,30 @@
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Store state 2026-12-17. 6 packs approved in ASC + voice_clone (active on Play, ready to submit in ASC); excl. bundle_all."
+      "notes": "Store state 2026-12-28. 1.2.0 with the Pass waiting for review. 6 packs approved in ASC + voice_clone; excl. bundle_all.",
+      "pass_in_review": "1.2.0",
+      "extras": {
+        "en": [
+          "Romance 1",
+          "Romance 2",
+          "Kids 1",
+          "Superheroes 1",
+          "Archion",
+          "Goulash & Spaghetti",
+          "Are we there yet?",
+          "Your voice"
+        ],
+        "cs": [
+          "Romantika 1",
+          "Romantika 2",
+          "Pro děti 1",
+          "Superhrdinové 1",
+          "Archion",
+          "Guláš a špagety",
+          "Jsme v cíli?",
+          "Tvůj hlas"
+        ]
+      }
     },
     {
       "slug": "doodlebugs",
@@ -523,7 +724,15 @@
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Store state 2026-12-17. 4 skin packs approved in ASC (excl. skins_all_packs); Play has no IAP yet."
+      "notes": "Store state 2026-12-17. 4 skin packs approved in ASC (excl. skins_all_packs); Play has no IAP yet.",
+      "extras": {
+        "en": [
+          "Camo",
+          "Metallic",
+          "Cosmic",
+          "Homage"
+        ]
+      }
     },
     {
       "slug": "storyteller",
@@ -538,8 +747,18 @@
         "2 fairy tale packs"
       ],
       "kids": false,
-      "pass_since": null,
-      "notes": "Store state 2026-12-17. 2 story packs approved in ASC and active on Play."
+      "pass_since": "1.10.0",
+      "notes": "Store state 2026-12-28. Pass live (iOS IAP approved, release 1.10.0). 2 story packs approved in ASC and active on Play.",
+      "extras": {
+        "en": [
+          "Czechia and Slovakia 1",
+          "Czechia and Slovakia 2"
+        ],
+        "cs": [
+          "Česko a Slovensko 1",
+          "Česko a Slovensko 2"
+        ]
+      }
     },
     {
       "slug": "papanek",
@@ -555,23 +774,39 @@
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Store state 2026-12-17. Only pack.christmas is active on Play; 7 more cuisine packs + pack.all are drafts. Not on the App Store yet."
+      "notes": "Store state 2026-12-17. Only pack.christmas is active on Play; 7 more cuisine packs + pack.all are drafts. Not on the App Store yet.",
+      "extras": {
+        "en": [
+          "Christmas Cookies"
+        ],
+        "cs": [
+          "Vánoční cukroví"
+        ]
+      }
     },
     {
       "slug": "behanek",
       "name": "Běhánek",
       "ios_bundle_id": "com.ol1n.behanek",
       "android_package": "com.ol1n.behanek",
-      "appstore_id": null,
-      "appstore_url": null,
+      "appstore_id": "6831092922",
+      "appstore_url": "https://apps.apple.com/app/id6831092922",
       "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.behanek",
       "unlock_value_usd": 0.99,
       "unlocks": [
         "GPX import"
       ],
       "kids": false,
-      "pass_since": null,
-      "notes": "Store state 2026-12-17. gpx_import active on Play; App Store release rejected (1.0.0)."
+      "pass_since": "1.2.0",
+      "notes": "Store state 2026-12-28. Pass live in 1.2.0 (iOS IAP approved). gpx_import active on Play, ready to submit in ASC.",
+      "extras": {
+        "en": [
+          "GPX import"
+        ],
+        "cs": [
+          "import GPX"
+        ]
+      }
     },
     {
       "slug": "puff",
@@ -610,10 +845,58 @@
       "appstore_url": null,
       "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.metropole",
       "unlock_value_usd": null,
-      "unlocks": [],
+      "unlocks": [
+        "20 cities"
+      ],
       "kids": false,
       "pass_since": null,
-      "notes": "Added 2026-12-19, Pass planned. Live on Google Play. Unlock value not checked yet."
+      "notes": "Store state 2026-12-28. Live on Google Play; App Store 0.8.0 rejected. 20 IAPs in ASC, none approved yet.",
+      "extras": {
+        "en": [
+          "Tokyo",
+          "Moscow",
+          "Istanbul",
+          "Rio de Janeiro",
+          "Hong Kong",
+          "Havana",
+          "Paris",
+          "London",
+          "Berlin",
+          "Rome",
+          "Tehran",
+          "Jakarta",
+          "Buenos Aires",
+          "Mumbai",
+          "Mexico City",
+          "Miami",
+          "Sydney",
+          "Seoul",
+          "Cairo",
+          "Bangkok"
+        ],
+        "cs": [
+          "Tokio",
+          "Moskva",
+          "Istanbul",
+          "Rio de Janeiro",
+          "Hongkong",
+          "Havana",
+          "Paříž",
+          "Londýn",
+          "Berlín",
+          "Řím",
+          "Teherán",
+          "Jakarta",
+          "Buenos Aires",
+          "Bombaj",
+          "Mexico City",
+          "Miami",
+          "Sydney",
+          "Soul",
+          "Káhira",
+          "Bangkok"
+        ]
+      }
     },
     {
       "slug": "doggiowars",
@@ -627,7 +910,7 @@
       "unlocks": [],
       "kids": false,
       "pass_since": null,
-      "notes": "Added 2026-12-19, Pass planned. Not in the stores yet. Unlock value not checked yet."
+      "notes": "Store state 2026-12-28. Not in the stores yet; App Store 0.2.0 rejected."
     },
     {
       "slug": "chemomat",
@@ -650,16 +933,34 @@
       "name": "Naproti",
       "ios_bundle_id": "com.ol1n.naproti",
       "android_package": "com.ol1n.naproti",
-      "appstore_id": null,
-      "appstore_url": null,
+      "appstore_id": "6841283987",
+      "appstore_url": "https://apps.apple.com/app/id6841283987",
       "playstore_url": null,
-      "unlock_value_usd": null,
+      "unlock_value_usd": 12.87,
       "unlocks": [
-        "all games"
+        "5 game packs",
+        "8 worlds"
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Added 2026-12-19, Pass planned. Not in the stores yet. Unlock value not checked yet."
+      "notes": "Store state 2026-12-28. Live on the App Store (0.11.1), not on Google Play yet. 13 single packs approved in ASC (excl. pack.all tiers). Pass not integrated yet.",
+      "extras": {
+        "en": [
+          "Board games",
+          "Card games",
+          "Dice games",
+          "Flicks and sports",
+          "Quick hands and puzzles",
+          "Castle world",
+          "Dinosaurs world",
+          "Garden world",
+          "Ice and Snow world",
+          "Ocean world",
+          "Space world",
+          "Sweet Shop world",
+          "Toy Shop world"
+        ]
+      }
     },
     {
       "slug": "restyler",
@@ -738,12 +1039,12 @@
       "android_package": "com.ol1n.mutant",
       "appstore_id": null,
       "appstore_url": null,
-      "playstore_url": null,
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.mutant",
       "unlock_value_usd": null,
       "unlocks": [],
       "kids": false,
       "pass_since": null,
-      "notes": "Added 2026-12-19, Pass planned. Not in the stores yet. Unlock value not checked yet."
+      "notes": "Store state 2026-12-28. Live on Google Play (com.ol1n.mutant); App Store 0.2.3 rejected. Unlock value not checked yet."
     },
     {
       "slug": "rajon",
@@ -772,6 +1073,34 @@
       "kids": false,
       "pass_since": null,
       "notes": "Added 2026-12-19, Pass planned. Not in the stores yet. Unlock value not checked yet."
+    },
+    {
+      "slug": "rymomat",
+      "name": "RymoMat",
+      "ios_bundle_id": "com.ol1n.rymomat",
+      "android_package": "com.ol1n.rymomat",
+      "appstore_id": null,
+      "appstore_url": null,
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.rymomat",
+      "unlock_value_usd": null,
+      "unlocks": [],
+      "kids": false,
+      "pass_since": null,
+      "notes": "Store state 2026-12-28. Added 2026-12-28, Pass planned. Live on Google Play; App Store 1.0 in preparation. Unlock value not checked yet."
+    },
+    {
+      "slug": "rattleramp",
+      "name": "Skatepark: Chřestýš",
+      "ios_bundle_id": "com.ol1n.chrestysSkatepark",
+      "android_package": "com.ol1n.chrestysSkatepark",
+      "appstore_id": null,
+      "appstore_url": null,
+      "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.chrestysSkatepark",
+      "unlock_value_usd": null,
+      "unlocks": [],
+      "kids": false,
+      "pass_since": null,
+      "notes": "Store state 2026-12-28. Added 2026-12-28, Pass planned. Live on Google Play; App Store 1.0.0 in preparation. Unlock value not checked yet."
     }
   ]
 }

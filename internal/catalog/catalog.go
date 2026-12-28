@@ -50,19 +50,21 @@ type Pass struct {
 
 // App is one participating app.
 type App struct {
-	Slug           string    `json:"slug"`
-	Name           string    `json:"name"`
-	IOSBundleID    string    `json:"ios_bundle_id"`
-	AndroidPackage string    `json:"android_package"`
-	AppStoreID     *string   `json:"appstore_id"`
-	AppStoreURL    *string   `json:"appstore_url"`
-	PlayStoreURL   *string   `json:"playstore_url"`
-	UnlockValueUSD *float64  `json:"unlock_value_usd"`
-	Unlocks        []string  `json:"unlocks"`
-	Products       []Product `json:"products,omitempty"`
-	Kids           bool      `json:"kids"`
-	PassSince      *string   `json:"pass_since"`
-	Notes          string    `json:"notes,omitempty"`
+	Slug           string              `json:"slug"`
+	Name           string              `json:"name"`
+	IOSBundleID    string              `json:"ios_bundle_id"`
+	AndroidPackage string              `json:"android_package"`
+	AppStoreID     *string             `json:"appstore_id"`
+	AppStoreURL    *string             `json:"appstore_url"`
+	PlayStoreURL   *string             `json:"playstore_url"`
+	UnlockValueUSD *float64            `json:"unlock_value_usd"`
+	Unlocks        []string            `json:"unlocks"`
+	Products       []Product           `json:"products,omitempty"`
+	Kids           bool                `json:"kids"`
+	PassSince      *string             `json:"pass_since"`
+	PassInReview   *string             `json:"pass_in_review,omitempty"`
+	Extras         map[string][]string `json:"extras,omitempty"` // display names of the one-time unlocks by language ("en" required) // version with the Pass waiting for store review
+	Notes          string              `json:"notes,omitempty"`
 }
 
 // ProductIDs are the store identifiers for one app (CONTRACTS §2).
