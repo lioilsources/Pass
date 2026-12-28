@@ -1142,8 +1142,7 @@
       "unlocks": [],
       "kids": false,
       "pass_since": null,
-      "notes": "Added 2026-12-28, Pass planned (Olin 2026-12-28). Not in the stores yet; App Store 1.0 in preparation. No olin.now page yet. Android package assumed equal to the bundle id. Unlock value not checked yet.",
-      "olin_now_page": false
+      "notes": "Added 2026-12-28, Pass planned (Olin 2026-12-28). Not in the stores yet; App Store 1.0 in preparation. Android package assumed equal to the bundle id. Unlock value not checked yet."
     },
     {
       "slug": "sjezd",
