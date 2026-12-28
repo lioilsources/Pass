@@ -1,6 +1,8 @@
 <!-- title: Ol1n Pass — 1回の購入で、すべてのアプリ | olin.now -->
 <!-- description: Ol1n Passは、Ol1nのすべてのアプリのプレミアム機能を$49.99の1回払いで解放します。まだリリースされていないアプリも含みます。価値は増えても、価格は変わりません。 -->
-<div class="pass" data-locale="ja-JP" data-region="JP">
+<!-- email-user: business -->
+<!-- email-domain: olin.now -->
+<div class="pass" data-locale="ja-JP" data-region="JP" data-lang="ja">
 
 <nav class="pass-top" aria-label="ナビゲーション">
   <a class="home" href="index.html">olin.now</a>
@@ -11,7 +13,7 @@
   <p class="pass-kicker">Ol1n Pass</p>
   <h1>1回の購入で、すべてのアプリをずっと。</h1>
   <p class="pass-lead pass-intro" data-intro>2027年1月31日までの発売記念価格：2,990円。その後は$49.99です。</p>
-  <p class="pass-lead">Ol1n Passは、App StoreとGoogle Playで公開している私のすべてのアプリ、そしてこれから公開するアプリのプレミアム機能をすべて解放します。価格は$49.99の1回払い。新しいアプリも続々登場予定で、追加料金なしでPassに加わります。</p>
+  <p class="pass-lead">Ol1n Passは、私のすべてのアプリへの永久アクセスです。すべての拡張パックを含めて完全に解放され、まだリリースされていないアプリも対象です。アプリとその拡張が途切れなく届き続けます。App StoreでもGoogle Playでも、$49.99の1回払いです。</p>
 
   <div class="pass-value" aria-live="polite" hidden>
     <div><span class="lbl">現在のすべての解放アイテムの合計価値</span><span class="num" data-total>—</span></div>
@@ -25,6 +27,30 @@
     <a class="dl-btn secondary" href="https://github.com/lioilsources/Pass">技術的なしくみ</a>
   </div>
 </header>
+
+<section id="stream" class="pass-stream">
+  <h2>リクエストで届く拡張</h2>
+  <p class="pass-pitch">あなたの街、お気に入りのアバター、チェス盤に置きたい駒、地元のミニゲーム、カードセット、新しいゲームモードが足りませんか？ メールで教えてください。Ol1n Passがあれば、次のアップデートで無料で届きます。</p>
+  <p class="pass-pitch">シナリオを送ってくれれば、ほかのみんなも遊べるあなたのゲームブックに仕上げます。</p>
+  <ul class="pass-kinds"><li>スキンとアートワーク</li><li>街とマップ</li><li>アバターとキャラクター</li><li>ミニゲームとゲームモード</li><li>カードセット</li><li>ゲームブックと物語</li><li>音声、フィルター、スタイル</li></ul>
+  <div class="pass-cta"><a class="dl-btn" href="mailto:__EMAIL__?subject=Ol1n%20Pass%E3%81%B8%E3%81%AE%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88">リクエストを送る</a></div>
+</section>
+
+<section id="steam" class="pass-steam">
+  <div class="pass-steam-text">
+    <h2>KirianがSteamに登場</h2>
+    <p>宇宙シューティング「Kirian」は2026年12月19日にSteamで発売されました。Windows、Mac、Linux、Steam Deckに対応しています。</p>
+    <p><strong>私のアプリのどれかでバグを見つけた先着50名に、SteamのKirianを無料でプレゼントします。</strong></p>
+    <p>アプリ名、お使いのスマートフォンやタブレット、起きたことを <a href="mailto:__EMAIL__">__EMAIL__</a> に送ってください。スクリーンショットがあると助かります。1人1本、まだ誰も報告していないバグが対象です。Steamキーはメールでお送りします。</p>
+    <div class="pass-cta">
+      <a class="dl-btn" href="https://store.steampowered.com/app/5258090/Kirian/">SteamでKirianを見る</a>
+      <a class="dl-btn secondary" href="mailto:__EMAIL__?subject=%E3%83%90%E3%82%B0%E5%A0%B1%E5%91%8A">バグを報告</a>
+    </div>
+  </div>
+  <video class="pass-trailer" controls preload="none" playsinline poster="assets/video/kirian-steam-trailer.jpg" aria-label="Kirianのトレーラー">
+    <source src="assets/video/kirian-steam-trailer.mp4" type="video/mp4">
+  </video>
+</section>
 
 <section>
   <h2>しくみ</h2>
@@ -60,15 +86,22 @@
 
 <section id="apps">
   <h2>Pass対応アプリ</h2>
+  <p class="pass-sum" data-sum hidden></p>
   <div class="pass-apps" data-src="pass.json"></div>
-  <noscript><p class="pass-apps-note">最新のアプリ一覧と合計価値は<a href="pass.json">pass.json</a>にあります。現在14本のアプリが掲載されており、Archion（パック、$22.77）、Lexify（デッキ、$21.78）、Mirror Booth（フィルター、$14.85）、Kirian（スキン、$13.86）などがあります。</p></noscript>
-  <p class="pass-apps-note">「近日対応」と表示されたアプリはまだPassに対応していません。次のバージョンで対応します。このリストは、アプリが読み込むのと同じファイルから表示されています。</p>
+  <noscript><p class="pass-apps-note">現在のアプリ一覧と価値の合計は <a href="pass.json">pass.json</a> にあります。現在27本で、Archion、Lexify、Kirian、Kačeny、Pohádkomat、BěhánekはすでにPassに対応しています。</p></noscript>
+  <p class="pass-apps-note">「Pass対応」= アプリがPassに対応済み。「審査中」= Pass対応版がストアの審査待ち。「近日対応」= 次のバージョンでPassに対応。タイルをタップするとアプリのページが開きます。</p>
+  <span class="pass-i18n" data-key="live" hidden>Pass対応</span>
+  <span class="pass-i18n" data-key="review" hidden>審査中</span>
   <span class="pass-i18n" data-key="soon" hidden>近日対応</span>
-  <span class="pass-i18n" data-key="value" hidden>価値</span>
+  <span class="pass-i18n" data-key="nostore" hidden>ストア未公開</span>
   <span class="pass-i18n" data-key="appstore" hidden>App Store</span>
   <span class="pass-i18n" data-key="playstore" hidden>Google Play</span>
-  <span class="pass-i18n" data-key="nothing" hidden>買い切りアイテムはまだありません</span>
-  <span class="pass-i18n" data-key="error" hidden>リストを読み込めませんでした。もう一度お試しください。</span>
+  <span class="pass-i18n" data-key="nothing" hidden>買い切りアイテムを準備中</span>
+  <span class="pass-i18n" data-key="error" hidden>一覧を読み込めませんでした。もう一度お試しください。</span>
+  <span class="pass-i18n" data-key="extras" hidden>Passで手に入るもの</span>
+  <span class="pass-i18n" data-key="future" hidden>+ 今後のすべての拡張とリクエストで届く拡張</span>
+  <span class="pass-i18n" data-key="sum" hidden>Passなら、現在{a}本のアプリで{n}個の拡張（{v}相当）が手に入り、これから追加されるものもすべて含まれます。</span>
+  <script type="application/json" id="pass-unlocks">{"orbitrontactics": "艦隊・ワールドパック20種、ユニットパック3種（Ace、Phantom、Striker）", "lexify": "単語カードデッキ19種", "mirrorbooth": "フィルターコレクション15種", "kirian": "機体スキン14種", "kaceny": "アヒルパック10種", "handwrittenstickers": "ステッカーパック7種、プリセットの保存", "webtoon": "コミックパック4種、ゲームブック2冊、自分の声のナレーション", "doodlebugs": "ペイントパック4種", "storyteller": "おとぎ話パック2種", "papanek": "クリスマスクッキーのレシピパック", "behanek": "GPXインポート", "naproti": "ゲームパック5種、ワールド8種", "chemomat": "フルバージョン", "metropole": "都市20か所"}</script>
 </section>
 
 <section class="pass-faq">
@@ -92,37 +125,64 @@
   if (!box || !window.fetch) return;
   var t = {};
   document.querySelectorAll('.pass-i18n').forEach(function (s) { t[s.getAttribute('data-key')] = s.textContent; });
-  var root = document.querySelector('.pass'), locale = root.getAttribute('data-locale') || 'en-US', region = root.getAttribute('data-region');
-  function money(n, cur) { try { return new Intl.NumberFormat(locale, { style: 'currency', currency: cur, minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: n % 1 ? 2 : 0 }).format(n); } catch (e) { return n + ' ' + cur; } }
-  function usd(n) { return money(Math.round(n * 100) / 100, 'USD'); }
+  var names = {};
+  try { names = JSON.parse(document.getElementById('pass-unlocks').textContent); } catch (e) {}
+  var root = document.querySelector('.pass'), locale = root.getAttribute('data-locale') || 'en-US', region = root.getAttribute('data-region'), lang = root.getAttribute('data-lang') || 'en';
+  function money(n, cur) {
+    // Whole units for currencies whose store prices have no cents.
+    var whole = /^(CZK|JPY|VND|UAH|HUF|KRW)$/.test(cur) || n % 1 === 0;
+    try { return new Intl.NumberFormat(locale, { style: 'currency', currency: cur, minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 }).format(n); } catch (e) { return n + ' ' + cur; }
+  }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function page(slug) { return slug + (lang === 'cs' ? '' : '.' + lang) + '.html'; }
   fetch(box.getAttribute('data-src'), { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (cat) {
-    var total = 0;
-    cat.apps.slice().sort(function (x, y) { return (y.pass_since ? 1 : 0) - (x.pass_since ? 1 : 0); }).forEach(function (a) {
-      var card = el('article', 'pass-app' + (a.pass_since ? '' : ' pending'));
+    var intro = cat.pass && cat.pass.intro, live = intro && new Date() < new Date(intro.ends + 'T24:00:00');
+    // Local currency: the catalog's regional Pass price over its USD price gives the store's exchange rate.
+    var reg = region && intro && (intro.regional || []).filter(function (x) { return x.region === region; })[0];
+    var rate = reg && intro.price_usd ? reg.amount / intro.price_usd : 1, cur = reg ? reg.currency : 'USD';
+    function local(usd) { var n = usd * rate; if (cur === 'VND') n = Math.round(n / 1000) * 1000; return money(cur === 'USD' || /^(EUR|GBP|BRL)$/.test(cur) ? Math.round(n * 100) / 100 : Math.round(n), cur); }
+    var rank = function (a) { return a.pass_since ? 0 : a.pass_in_review ? 1 : 2; };
+    var total = 0, count = 0, inApps = 0, hover = window.matchMedia && matchMedia('(hover: hover)').matches;
+    cat.apps.slice().sort(function (x, y) { return rank(x) - rank(y) || (y.unlock_value_usd || 0) - (x.unlock_value_usd || 0); }).forEach(function (a) {
+      var state = a.pass_since ? 'live' : a.pass_in_review ? 'review' : 'soon';
+      var card = el('article', 'pass-app ' + state);
       var head = el('div', 'head');
       var ic = el('img', 'icon'); ic.src = 'icons/' + a.slug + '.png'; ic.alt = ''; ic.loading = 'lazy'; ic.onerror = function () { this.remove(); };
       head.appendChild(ic);
-      head.appendChild(el('h3', null, a.name));
-      if (a.unlock_value_usd != null) { head.appendChild(el('span', 'val', usd(a.unlock_value_usd))); if (a.pass_since) { total += a.unlock_value_usd; } }
+      var title = el('div', 'title');
+      var h = el('h3'), link = el('a', 'card-link', a.name); link.href = page(a.slug); h.appendChild(link); title.appendChild(h);
+      if (a.unlock_value_usd != null) { title.appendChild(el('span', 'val', local(a.unlock_value_usd))); if (a.pass_since) total += a.unlock_value_usd; }
+      head.appendChild(title);
       card.appendChild(head);
-      card.appendChild(el('p', 'what', (a.unlocks && a.unlocks.length) ? a.unlocks.join(', ') : t.nothing));
-      if (!a.pass_since) card.appendChild(el('span', 'soon', t.soon));
+      var what = names[a.slug] || ((a.unlocks && a.unlocks.length) ? a.unlocks.join(', ') : t.nothing);
+      card.appendChild(el('p', 'what', what));
+      card.appendChild(el('span', 'state ' + state, t[state]));
+      var ex = a.extras && (a.extras[lang] || a.extras.en) || [];
+      if (ex.length) {
+        if (a.pass_since) { count += ex.length; inApps++; }
+        var det = el('details', 'extras'), sm = el('summary', null, t.extras + ' (' + ex.length + ')'), ul = el('ul');
+        ex.forEach(function (n) { ul.appendChild(el('li', null, n)); });
+        det.appendChild(sm); det.appendChild(ul); det.appendChild(el('p', 'future', t.future));
+        // Open on hover where there is a mouse; touch screens tap the summary.
+        if (hover) { card.addEventListener('mouseenter', function () { det.open = true; }); card.addEventListener('mouseleave', function () { det.open = false; }); }
+        card.appendChild(det);
+      }
       var stores = el('div', 'stores');
       if (a.appstore_url) { var l1 = el('a'); l1.href = a.appstore_url; l1.title = t.appstore; var i1 = el('img'); i1.src = 'assets/img/store-appstore.svg'; i1.alt = t.appstore; l1.appendChild(i1); stores.appendChild(l1); }
       if (a.playstore_url) { var l2 = el('a'); l2.href = a.playstore_url; l2.title = t.playstore; var i2 = el('img'); i2.src = 'assets/img/store-playstore.svg'; i2.alt = t.playstore; l2.appendChild(i2); stores.appendChild(l2); }
-      if (stores.childNodes.length) card.appendChild(stores);
+      if (!stores.childNodes.length) stores.appendChild(el('span', 'nostore', t.nostore));
+      card.appendChild(stores);
       box.appendChild(card);
     });
-    var tot = document.querySelector('[data-total]'); if (tot) tot.textContent = usd(total);
-    var intro = cat.pass && cat.pass.intro, live = intro && new Date() < new Date(intro.ends + 'T24:00:00');
+    var tot = document.querySelector('[data-total]'); if (tot) tot.textContent = local(total);
+    var sum = document.querySelector('[data-sum]');
+    if (sum && count) { sum.textContent = t.sum.replace('{n}', count).replace('{a}', inApps).replace('{v}', local(total)); sum.hidden = false; }
     var note = document.querySelector('[data-intro]'); if (note) note.hidden = !live;
-    var price = cat.pass && (live && intro.price_usd ? intro.price_usd : cat.pass.lifetime_usd);
-    // Show the Pass in the visitor's store currency where the catalog has a regional price.
-    var reg = live && region && (intro.regional || []).filter(function (x) { return x.region === region; })[0];
-    var pr = document.querySelector('[data-price]'); if (pr && price) pr.textContent = reg ? money(reg.amount, reg.currency) : usd(price);
+    var priceUsd = cat.pass && (live && intro.price_usd ? intro.price_usd : cat.pass.lifetime_usd);
+    var pr = document.querySelector('[data-price]');
+    if (pr && priceUsd) pr.textContent = live && reg ? money(reg.amount, reg.currency) : local(priceUsd);
     // Show the value comparison only once the apps are worth more than the Pass.
-    var box2 = document.querySelector('.pass-value'); if (box2 && price && total > price) box2.hidden = false;
+    var box2 = document.querySelector('.pass-value'); if (box2 && priceUsd && total > priceUsd) box2.hidden = false;
   }).catch(function () { box.appendChild(el('p', 'pass-apps-note', t.error)); });
 })();
 </script>

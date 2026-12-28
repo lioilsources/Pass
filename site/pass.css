@@ -84,21 +84,48 @@ strong { color: var(--text-strong); font-weight: 600; }
 /* ---- app cards (filled by script from pass.json) ---- */
 .pass-apps { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
 .pass-app {
-  display: flex; flex-direction: column; gap: 10px; padding: 20px;
+  position: relative; display: flex; flex-direction: column; gap: 10px; padding: 20px;
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
 }
-.pass-app:hover { background: var(--card-hover); }
-.pass-app .head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.pass-app h3 { margin: 0; font-size: 18px; color: var(--text-strong); }
-.pass-app .head .icon { width: 48px; height: 48px; border-radius: 11px; flex: none; align-self: center; }
-.pass-app .head h3 { flex: 1; }
-.pass-app .val { font-weight: 700; color: var(--accent); white-space: nowrap; }
+.pass-app:hover { background: var(--card-hover); border-color: var(--accent); }
+.pass-app .head { display: flex; align-items: center; gap: 12px; }
+.pass-app .head .icon { width: 48px; height: 48px; border-radius: 11px; flex: none; }
+/* Name and value stack, so a long name never pushes the price out of the card. */
+.pass-app .title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pass-app h3 { margin: 0; font-size: 18px; line-height: 1.25; color: var(--text-strong); overflow-wrap: anywhere; }
+.pass-app .card-link { color: inherit; }
+.pass-app .card-link:hover { text-decoration: none; }
+/* The whole tile opens the app's page; store buttons sit above that layer. */
+.pass-app .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.pass-app .val { font-weight: 700; color: var(--accent); white-space: nowrap; font-size: 15px; }
 .pass-app .what { margin: 0; color: var(--text); font-size: 15px; line-height: 1.5; }
-.pass-app .soon { font-size: 13px; color: var(--text-dim); }
-.pass-app .stores { display: flex; gap: 12px; margin-top: auto; }
+.pass-app .state { align-self: flex-start; font-size: 12px; font-weight: 600; letter-spacing: .03em; padding: 3px 9px; border-radius: 999px; color: var(--text-dim); border: 1px solid var(--border); }
+.pass-app .state.live { color: #000; background: var(--accent); border-color: var(--accent); }
+.pass-app .state.review { color: var(--accent); border-color: var(--accent); }
+.pass-app .extras { position: relative; z-index: 1; font-size: 14px; }
+.pass-app .extras summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+.pass-app .extras ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.5; columns: 2 110px; column-gap: 16px; }
+.pass-app .extras li { break-inside: avoid; }
+.pass-app .extras .future { margin: 8px 0 0; color: var(--text-dim); }
+.pass-sum { font-size: 17px; color: var(--text-strong); margin: 0 0 18px; }
+.pass-app .stores { position: relative; z-index: 1; display: flex; gap: 12px; margin-top: auto; }
 .pass-app .stores img { width: 40px; height: 40px; border-radius: 10px; }
-.pass-app.pending { opacity: .72; }
+.pass-app .nostore { font-size: 13px; color: var(--text-dim); }
+.pass-app.soon { opacity: .72; }
+.pass-app.soon:hover { opacity: 1; }
 .pass-apps-note { margin: 16px 0 0; font-size: 14px; color: var(--text-dim); }
+
+/* ---- expansions on request ---- */
+.pass-pitch { font-size: 19px; line-height: 1.6; max-width: 62ch; margin: 0 0 12px; }
+.pass-kinds { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.pass-kinds li { padding: 8px 14px; border-radius: 999px; background: var(--accent-soft); color: var(--text-strong); font-size: 15px; }
+
+/* ---- Kirian on Steam ---- */
+.pass-steam { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: center;
+  padding: 28px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+.pass-steam h2 { margin-top: 0; }
+.pass-steam p { line-height: 1.6; margin: 0 0 12px; }
+.pass-trailer { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #000; display: block; }
 
 /* ---- yearly ---- */
 .pass-yearly { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
