@@ -74,6 +74,7 @@ jako fallback.
     "pass_since": "2.6.0" | null,     // verze appky s ol1n_pass; null = Pass tam ještě není
     "pass_in_review": "2.6.0",        // volitelné: verze s Passem čeká na review (web ukáže „ve schvalování“)
     "extras": {"en": ["…"], "cs": ["…"]}, // volitelné: názvy jednorázových rozšíření podle jazyka, "en" povinně (web je ukáže v dlaždici)
+    "olin_now_page": false,           // volitelné: appka zatím nemá stránku na olin.now (dlaždice není odkaz)
     "notes": "…"                      // jen pro lidi
   }]
 }

@@ -63,7 +63,8 @@ type App struct {
 	Kids           bool                `json:"kids"`
 	PassSince      *string             `json:"pass_since"`
 	PassInReview   *string             `json:"pass_in_review,omitempty"`
-	Extras         map[string][]string `json:"extras,omitempty"` // display names of the one-time unlocks by language ("en" required) // version with the Pass waiting for store review
+	Extras         map[string][]string `json:"extras,omitempty"`        // display names of the one-time unlocks by language ("en" required) // version with the Pass waiting for store review
+	OlinNowPage    *bool               `json:"olin_now_page,omitempty"` // false = no app page on olin.now yet (the tile is not a link)
 	Notes          string              `json:"notes,omitempty"`
 }
 

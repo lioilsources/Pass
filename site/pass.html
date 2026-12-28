@@ -88,7 +88,7 @@
   <h2>Appky v Passu</h2>
   <p class="pass-sum" data-sum hidden></p>
   <div class="pass-apps" data-src="pass.json"></div>
-  <noscript><p class="pass-apps-note">Aktuální seznam appek a součet hodnoty je v souboru <a href="pass.json">pass.json</a>. Dnes v něm je 27 appek; Pass už mají Archion, Lexify, Kirian, Kačeny, Pohádkomat a Běhánek.</p></noscript>
+  <noscript><p class="pass-apps-note">Aktuální seznam appek a součet hodnoty je v souboru <a href="pass.json">pass.json</a>. Dnes v něm je 33 appek; Pass už mají Archion, Lexify, Kirian, Kačeny, Pohádkomat a Běhánek.</p></noscript>
   <p class="pass-apps-note">„V Passu“ = appka Pass už má. „Ve schvalování“ = verze s Passem čeká na schválení v obchodě. „Brzy“ = Pass přibude s další verzí. Klepnutím na dlaždici otevřeš stránku appky.</p>
   <span class="pass-i18n" data-key="live" hidden>v Passu</span>
   <span class="pass-i18n" data-key="review" hidden>ve schvalování</span>
@@ -150,7 +150,7 @@
       var ic = el('img', 'icon'); ic.src = 'icons/' + a.slug + '.png'; ic.alt = ''; ic.loading = 'lazy'; ic.onerror = function () { this.remove(); };
       head.appendChild(ic);
       var title = el('div', 'title');
-      var h = el('h3'), link = el('a', 'card-link', a.name); link.href = page(a.slug); h.appendChild(link); title.appendChild(h);
+      var h = el('h3'), link = el(a.olin_now_page === false ? 'span' : 'a', 'card-link', a.name); if (a.olin_now_page !== false) link.href = page(a.slug); h.appendChild(link); title.appendChild(h);
       if (a.unlock_value_usd != null) { title.appendChild(el('span', 'val', local(a.unlock_value_usd))); if (a.pass_since) total += a.unlock_value_usd; }
       head.appendChild(title);
       card.appendChild(head);
