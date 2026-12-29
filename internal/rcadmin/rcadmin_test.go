@@ -87,10 +87,15 @@ func TestCheckAndApply(t *testing.T) {
 		page(w, []Offering{{ID: "o1", LookupKey: "pass"}})
 	})
 	mux.HandleFunc("GET /v2/projects/proj/offerings/o1/packages", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Query().Get("expand") != "items.product" {
-			t.Error("expand missing")
+		// The embedded list is a truncated first page: Check must not trust it.
+		w.Write([]byte(`{"items":[{"id":"pk1","lookup_key":"$rc_lifetime","products":{"items":[]}}]}`))
+	})
+	mux.HandleFunc("GET /v2/projects/proj/packages/pk1/products", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("starting_after") == "" {
+			w.Write([]byte(`{"items":[{"product":{"id":"other"}}],"next_page":"/v2/projects/proj/packages/pk1/products?starting_after=other"}`))
+			return
 		}
-		w.Write([]byte(`{"items":[{"id":"pk1","lookup_key":"$rc_lifetime","products":{"items":[{"product":{"id":"p1"}}]}}]}`))
+		w.Write([]byte(`{"items":[{"product":{"id":"p1"}}]}`))
 	})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer sk" {
@@ -131,8 +136,19 @@ func TestCheckAndApply(t *testing.T) {
 		t.Fatal(out.String())
 	}
 	rep, _ = Check(context.Background(), c, cat, &out)
-	if len(rep.MissingProducts) != 0 || len(rep.Unattached) != 0 || len(rep.NotInOffering) != 9 {
+	// 9 created minus the 2 yearly ones: no $rc_annual package, so not on sale yet.
+	if len(rep.MissingProducts) != 0 || len(rep.Unattached) != 0 || len(rep.NotInOffering) != 7 {
 		t.Fatalf("%+v", rep)
+	}
+
+	// An app without any RevenueCat app has not integrated the Pass: listed, not an error.
+	other := cat.Apps[0]
+	other.Slug, other.IOSBundleID, other.AndroidPackage = "other", "com.ol1n.other", "com.ol1n.other"
+	cat.Apps = append(cat.Apps, other)
+	out.Reset()
+	rep, _ = Check(context.Background(), c, cat, &out)
+	if len(rep.MissingApps) != 0 || !strings.Contains(out.String(), "without the Pass (no RevenueCat app): other") {
+		t.Fatalf("%+v\n%s", rep, out.String())
 	}
 }
 

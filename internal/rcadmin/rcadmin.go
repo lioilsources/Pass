@@ -168,6 +168,18 @@ func list[T any](ctx context.Context, c *Client, path string, q url.Values) ([]T
 		}
 		all = append(all, p.Items...)
 		next = p.NextPage
+		if next != "" && !strings.HasPrefix(next, "http") {
+			// next_page is a host-absolute path that already starts with /v2.
+			base, err := url.Parse(c.BaseURL)
+			if err != nil {
+				return nil, err
+			}
+			ref, err := url.Parse(next)
+			if err != nil {
+				return nil, fmt.Errorf("next_page %q: %w", next, err)
+			}
+			next = base.ResolveReference(ref).String()
+		}
 		q = nil // next_page already carries its query
 	}
 	return all, nil
@@ -237,9 +249,25 @@ func (c *Client) Offerings(ctx context.Context) ([]Offering, error) {
 	return list[Offering](ctx, c, c.project("/offerings"), nil)
 }
 
-// Packages lists an offering's packages with their products expanded.
+// Packages lists an offering's packages. Their embedded product list is a
+// truncated first page, so read the products with PackageProducts.
 func (c *Client) Packages(ctx context.Context, offeringID string) ([]Package, error) {
-	return list[Package](ctx, c, c.project("/offerings/"+url.PathEscape(offeringID)+"/packages"), url.Values{"expand": {"items.product"}})
+	return list[Package](ctx, c, c.project("/offerings/"+url.PathEscape(offeringID)+"/packages"), nil)
+}
+
+// PackageProducts lists every product of a package, following pagination.
+func (c *Client) PackageProducts(ctx context.Context, packageID string) ([]Product, error) {
+	items, err := list[struct {
+		Product Product `json:"product"`
+	}](ctx, c, c.project("/packages/"+url.PathEscape(packageID)+"/products"), nil)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Product, len(items))
+	for i, it := range items {
+		out[i] = it.Product
+	}
+	return out, nil
 }
 
 // CreateProduct creates a product in a RevenueCat app.
@@ -370,6 +398,7 @@ func Check(ctx context.Context, c *Client, cat *catalog.Catalog, w io.Writer) (*
 		return nil, err
 	}
 	inOffering := map[string]bool{}
+	havePackage := map[string]bool{}
 	rep.MissingOffering = true
 	for _, o := range offerings {
 		if o.LookupKey != "pass" {
@@ -381,11 +410,13 @@ func Check(ctx context.Context, c *Client, cat *catalog.Catalog, w io.Writer) (*
 			return nil, err
 		}
 		for _, pk := range pkgs {
-			if pk.Products == nil {
-				continue
+			havePackage[pk.LookupKey] = true
+			ps, err := c.PackageProducts(ctx, pk.ID)
+			if err != nil {
+				return nil, err
 			}
-			for _, it := range pk.Products.Items {
-				inOffering[it.Product.ID] = true
+			for _, p := range ps {
+				inOffering[p.ID] = true
 			}
 		}
 	}
@@ -401,9 +432,31 @@ func Check(ctx context.Context, c *Client, cat *catalog.Catalog, w io.Writer) (*
 		prodByKey[p.AppID+"/"+p.StoreIdentifier] = p
 	}
 
+	// An app with no RevenueCat app on either store has not integrated the Pass
+	// yet; a store without a listing in the catalog is not expected either.
+	integrated := map[string]bool{}
+	listed := map[string]bool{}
+	for _, a := range cat.Apps {
+		_, ios := appByStore["app_store/"+a.IOSBundleID]
+		_, play := appByStore["play_store/"+a.AndroidPackage]
+		integrated[a.Slug] = ios || play
+		listed["app_store/"+a.Slug] = a.AppStoreURL != nil && *a.AppStoreURL != ""
+		listed["play_store/"+a.Slug] = a.PlayStoreURL != nil && *a.PlayStoreURL != ""
+	}
+
 	fmt.Fprintf(w, "%-20s %-11s %-48s %-8s %-9s %-9s\n", "app", "store", "store_identifier", "exists", "all_apps", "offering")
+	var skipped []string
 	for _, e := range ExpectedProducts(cat) {
+		if !integrated[e.Slug] {
+			if len(skipped) == 0 || skipped[len(skipped)-1] != e.Slug {
+				skipped = append(skipped, e.Slug)
+			}
+			continue
+		}
 		app, ok := appByStore[e.Store+"/"+e.StoreAppID]
+		if !ok && !listed[e.Store+"/"+e.Slug] {
+			continue // not on that store yet
+		}
 		if !ok {
 			rep.MissingApps = append(rep.MissingApps, e)
 			fmt.Fprintf(w, "%-20s %-11s %-48s %-8s\n", e.Slug, e.Store, e.StoreIdentifier, "NO APP")
@@ -419,10 +472,18 @@ func Check(ctx context.Context, c *Client, cat *catalog.Catalog, w io.Writer) (*
 		if !att {
 			rep.Unattached = append(rep.Unattached, p)
 		}
-		if !off {
+		offCol := yn(off)
+		switch {
+		case off:
+		case !rep.MissingOffering && !havePackage[e.Package] && e.Type == "subscription":
+			offCol = "-" // the yearly package is not on sale yet (plan §6)
+		default:
 			rep.NotInOffering = append(rep.NotInOffering, p)
 		}
-		fmt.Fprintf(w, "%-20s %-11s %-48s %-8s %-9s %-9s\n", e.Slug, e.Store, e.StoreIdentifier, "yes", yn(att), yn(off))
+		fmt.Fprintf(w, "%-20s %-11s %-48s %-8s %-9s %-9s\n", e.Slug, e.Store, e.StoreIdentifier, "yes", yn(att), offCol)
+	}
+	if len(skipped) > 0 {
+		fmt.Fprintf(w, "without the Pass (no RevenueCat app): %s\n", strings.Join(skipped, ", "))
 	}
 	if allApps == nil {
 		fmt.Fprintln(w, "entitlement all_apps: MISSING")
@@ -457,8 +518,12 @@ func Apply(ctx context.Context, c *Client, cat *catalog.Catalog, w io.Writer) er
 		rep.EntitlementID = e.ID
 		fmt.Fprintf(w, "created entitlement %s → %s\n", catalog.Entitlement, e.ID)
 	}
+	seen := map[string]bool{}
 	for _, e := range rep.MissingApps {
-		fmt.Fprintf(w, "manual: add RevenueCat app for %s (%s %s) in the dashboard, then re-run\n", e.Slug, e.Store, e.StoreAppID)
+		if k := e.Store + "/" + e.StoreAppID; !seen[k] {
+			seen[k] = true
+			fmt.Fprintf(w, "manual: add RevenueCat app for %s (%s %s) in the dashboard, then re-run\n", e.Slug, e.Store, e.StoreAppID)
+		}
 	}
 	apps, err := c.Apps(ctx)
 	if err != nil {
