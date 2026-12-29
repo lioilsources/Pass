@@ -943,7 +943,8 @@
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Store state 2026-12-28. Live on the App Store (0.11.1), not on Google Play yet. 13 single packs approved in ASC (excl. pack.all tiers). Pass not integrated yet.",
+      "notes": "Store state 2026-12-29. iOS 0.12.0 (build 15) with the Pass waiting for review; 0.11.1 live. Not on Google Play yet. 13 single packs approved in ASC (excl. pack.all tiers).",
+      "pass_in_review": "0.12.0",
       "extras": {
         "en": [
           "Board games",
