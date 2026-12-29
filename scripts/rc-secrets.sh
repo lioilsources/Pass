@@ -33,6 +33,7 @@ papanek             Papanek              ios     RC_IOS_KEY
 papanek             Papanek              android RC_ANDROID_KEY
 behanek             behanek              ios     RC_IOS_KEY
 behanek             behanek              android RC_ANDROID_KEY
+naproti             Naproti              ios     RC_IOS_KEY
 '
 
 status=0
