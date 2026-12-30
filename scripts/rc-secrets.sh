@@ -34,6 +34,8 @@ papanek             Papanek              android RC_ANDROID_KEY
 behanek             behanek              ios     RC_IOS_KEY
 behanek             behanek              android RC_ANDROID_KEY
 naproti             Naproti              ios     RC_IOS_KEY
+rymomat             RymoMat              ios     RC_IOS_KEY
+rymomat             RymoMat              android RC_ANDROID_KEY
 '
 
 status=0
