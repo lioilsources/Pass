@@ -1080,14 +1080,30 @@
       "name": "RymoMat",
       "ios_bundle_id": "com.ol1n.rymomat",
       "android_package": "com.ol1n.rymomat",
-      "appstore_id": null,
-      "appstore_url": null,
+      "appstore_id": "6838902013",
+      "appstore_url": "https://apps.apple.com/app/id6838902013",
       "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.rymomat",
-      "unlock_value_usd": null,
-      "unlocks": [],
+      "unlock_value_usd": 4.99,
+      "unlocks": [
+        "all rhyme languages"
+      ],
+      "products": [
+        {
+          "ios": "com.ol1n.rymomat.pack.all",
+          "android": "com.ol1n.rymomat.pack.all",
+          "price_usd": 4.99,
+          "kind": "single",
+          "verified": false
+        }
+      ],
       "kids": false,
       "pass_since": null,
-      "notes": "Store state 2026-12-28. Added 2026-12-28, Pass planned. Live on Google Play; App Store 1.0 in preparation. Unlock value not checked yet."
+      "notes": "Store state 2026-12-30. Live on Google Play without the Pass; App Store 1.0 in preparation. Pass comes in 0.2.0 (unreleased): one rhyme language free, the rest open with pack.all ($4.99, ASC MISSING_METADATA, not on Play yet) or the Pass.",
+      "extras": {
+        "en": [
+          "All rhyme languages"
+        ]
+      }
     },
     {
       "slug": "rattleramp",
