@@ -942,9 +942,8 @@
         "8 worlds"
       ],
       "kids": false,
-      "pass_since": null,
-      "notes": "Store state 2026-12-29. iOS 0.12.0 (build 15) with the Pass waiting for review; 0.11.1 live. Not on Google Play yet. 13 single packs approved in ASC (excl. pack.all tiers).",
-      "pass_in_review": "0.12.0",
+      "pass_since": "0.12.0",
+      "notes": "Store state 2026-12-31. iOS 0.12.0 with the Pass live since 2026-12-31. Not on Google Play yet. 13 single packs approved in ASC (excl. pack.all tiers).",
       "extras": {
         "en": [
           "Board games",
@@ -1083,7 +1082,7 @@
       "appstore_id": "6838902013",
       "appstore_url": "https://apps.apple.com/app/id6838902013",
       "playstore_url": "https://play.google.com/store/apps/details?id=com.ol1n.rymomat",
-      "unlock_value_usd": 4.99,
+      "unlock_value_usd": null,
       "unlocks": [
         "all rhyme languages"
       ],
@@ -1093,12 +1092,13 @@
           "android": "com.ol1n.rymomat.pack.all",
           "price_usd": 4.99,
           "kind": "single",
+          "approved": false,
           "verified": false
         }
       ],
       "kids": false,
       "pass_since": null,
-      "notes": "Store state 2026-12-30. Live on Google Play without the Pass; App Store 1.0 in preparation. Pass comes in 0.2.0 (unreleased): one rhyme language free, the rest open with pack.all ($4.99, ASC MISSING_METADATA, not on Play yet) or the Pass.",
+      "notes": "Store state 2026-12-30. Live on Google Play without the Pass; App Store 1.0 in preparation. Pass comes in 0.2.0 (unreleased): one rhyme language free, the rest open with pack.all ($4.99, ASC MISSING_METADATA, not on Play yet) or the Pass. Set unlock_value_usd to 4.99 once pack.all is approved.",
       "extras": {
         "en": [
           "All rhyme languages"
